@@ -12,7 +12,6 @@ on:
       - 'include/veyra/ui/NvidiaVrrProfileController.h'
       - 'src/ui/NvidiaVrrProfileController.cpp'
       - 'qml/Veyra/**'
-      - 'i18n/catalog.json'
   push:
     branches: ['codex/vrr-profile-button-*']
   workflow_dispatch:
@@ -53,7 +52,5 @@ jobs:
             }
           }
           "QT_QPA_FONTDIR=$fontDirectory" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Run policy, mocked controller, and four-language UI tests
+      - name: Run policy, mocked controller, and UI tests
         run: ctest --test-dir out/vrr-profile -C Release --output-on-failure --timeout 120
-      - name: Check translations
-        run: python -X utf8 -B scripts/i18n/extract.py --check

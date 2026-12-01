@@ -16,8 +16,10 @@ Item {
     // Compact (the node page's 40px bar): no label under the ring; the
     // tooltip names the orb instead.
     property bool showLabel: true
-    readonly property color tone: !known ? Qt.rgba(1, 1, 1, 0.25)
-                                : fraction < 0.7 ? Theme.ok : fraction < 1.0 ? "#F2B941" : Theme.err
+    // On the player, which stays dark in both themes.
+    property bool onPlayer: false
+    readonly property color tone: !known ? (onPlayer ? Theme.playerTrack : Theme.track)
+                                : fraction < 0.7 ? (onPlayer ? Theme.playerT1 : Theme.t1) : fraction < 1.0 ? Theme.warnFill : Theme.errFill
     implicitWidth: Math.max(size, labelText.implicitWidth)
     implicitHeight: showLabel ? size + 4 + labelText.implicitHeight : size
     // The ring is only a few dozen pixels across. Sub-percent changes do
@@ -45,17 +47,19 @@ Item {
     readonly property real glowPad: glowBlur + 4
     Canvas {
         id: ring
+        // A Canvas does not repaint by itself when a theme colour changes.
+        readonly property bool themeDark: Theme.dark
+        onThemeDarkChanged: requestPaint()
         width: orb.size + orb.glowPad * 2; height: width
         anchors.centerIn: ringBox
         onPaint: {
             const c = getContext("2d"); c.reset()
             const r = orb.size / 2 - 4, cx = width / 2, cy = height / 2
             c.lineWidth = 5; c.lineCap = "round"
-            c.strokeStyle = Qt.rgba(1, 1, 1, 0.08)
+            c.strokeStyle = orb.onPlayer ? Theme.playerTrack : Theme.track
             c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke()
             if (orb.shown > 0.001) {
                 c.strokeStyle = orb.tone
-                c.shadowColor = orb.tone; c.shadowBlur = orb.glowBlur
                 c.beginPath(); c.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * orb.shown); c.stroke()
             }
         }
@@ -65,7 +69,7 @@ Item {
         width: orb.size - 12
         horizontalAlignment: Text.AlignHCenter
         text: orb.value
-        color: orb.known ? Theme.t1 : Theme.t3
+        color: orb.onPlayer ? (orb.known ? Theme.playerT1 : Theme.playerT3) : orb.known ? Theme.t1 : Theme.t3
         font.family: Theme.fontMono
         font.pixelSize: orb.size >= 50 ? 11 : 9
         font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
@@ -77,11 +81,11 @@ Item {
         anchors.top: ringBox.bottom; anchors.topMargin: 4
         anchors.horizontalCenter: parent.horizontalCenter
         text: orb.label
-        color: Theme.t3
+        color: orb.onPlayer ? Theme.playerT2 : Theme.t2
         font.family: Theme.fontUi
-        font.pixelSize: 10
+        font.pixelSize: 11
     }
     HoverHandler { id: orbHover }
     ToolTip.visible: orbHover.hovered && (orb.tip.length > 0 || !orb.showLabel)
-    ToolTip.text: (orb.showLabel ? "" : orb.label + "：") + orb.tip
+    ToolTip.text: (orb.showLabel ? "" : orb.label + ": ") + orb.tip
 }

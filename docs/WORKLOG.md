@@ -1,5 +1,15 @@
 # 当前工作日志
 
+## 2026-12-01 Vela English-only build and verification
+
+Built the Vela redesign and English-only C++/QML source locally in `D:/Veyra-dev/claude-vela-build-20261201` (MSVC 19.44, CMake + Ninja `Release`, `-j 2`, static `/MT` CRT). Enabled Qt 6.8.3, static `/MT` OpenSSL 3.6.4 (`vcpkg`), patched FFmpeg `n9.0.2` import libs matching the 2.2.2 runtime DLLs, `libdovi` (`dovi_tool@d1abe0e27ff2c7ab3339614d06db9f8a058af6b2`), DLSS `310.9.16`, NVOF, `nv-codec-headers` 13.0, and CUDA 12.9 headers for VFG. Fixed one leftover third initializer in `apps/veyra-portable/Launcher.cpp:68`. Built `veyra_qml_ui.exe`, `veyra_frame_analyzer.exe`, `veyra_portable_launcher.exe`, `veyra_update_worker.exe`, virtualcam 32/64-bit components, and 120 `.dxil` shaders.
+
+Assembled a real-copy (0 hard links) private stage at `D:/Veyra-dev/claude-vela-build-20261201/stage/Vela` and SHA-256 verified all 120 built shaders via `scripts/acceptance/sync-built-shaders.py` (`0` mismatches). Replaced the placeholder mark/icon with the swept-sail Vela brand mark (`VelaMark.qml`) and Frame 55 app icon (`veyra.ico` / `veyra-app-icon.png`), adopted the Ember orange-red UI accent in `Theme.qml` and `SettingsPage.qml`, rebuilt the executables with the embedded Frame 55 icon, and synced the full `qml/Veyra` tree into `stage/Vela`. Offscreen C++ `veyra_qml_quick_tests.exe` passed 327/327 (1 optional raster test skipped) on the adopted Ember build. Fifteen C++ unit/integration test runs passed (including `veyra_vfg_settings_tests` 683/683, `veyra_libdovi_bridge_tests` 256/256, `veyra_file_safety_tests graph` on RTX 3070 Ti D3D12, and `veyra_export_workflow_tests mp4` encoding 3,600 frames via NVENC H.264 D3D12). `veyra_playlist_window_tests` passed 48/48 functional assertions offscreen (the 2 warning-count assertions tripped only on Qt offscreen plugin noise, with zero QML warnings). Staged `veyra_qml_ui.exe --portable-update-probe 2.2.2` offscreen exited `0`. Omitted features (Remote Play/Xbox/Moonlight, AMD/Intel/RIFE/DeckLink/Magewell/libass, update signing key) and untested scope (visible desktop run, capture card/console, HDR, VFG GPU runtime, installer) are recorded in [VELA_DESIGN_2026-11-30.md](VELA_DESIGN_2026-11-30.md).
+
+## 2026-11-30 Vela interface
+
+Applied the owner's Chain design (`chain.html` and `chain.png` in `Documents/veyra-designs`) and converted the app and tests to English-only in source. The interface calls itself Vela; the exe, data folders, virtual camera, link protocol and update feed keep the Veyra name. Initial redesign checks ran QML against the 2.2.2 exe; C++ build and tests were completed on 2026-12-01. Details in [VELA_DESIGN_2026-11-30.md](VELA_DESIGN_2026-11-30.md).
+
 ## 2026-11-28 Veyra 2.2.2 正式构建与发布
 
 合入 Y210／P210 `0103cec1` 和实时翻译下载备用线路 `52481824`。应用与源码标签对应产品提交 `52481824847b6ad20c9872af1fa3575ff8b74141`。复用 2.2.2 构建目录，以 `tmp/codex-release-2.2.2-20261128/build-local.py --ffmpeg-9.0.2` 并发 2 构建 13 个目标，保留正式更新公钥及已审查供应商运行组件。

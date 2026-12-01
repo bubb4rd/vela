@@ -171,7 +171,7 @@ int main(int argc, char** argv) {
         // --- "pair" on a host that still trusts us needs no PIN
         model.pair(hostId);
         check(waitFor([&] { return idle(model); }), "the pairing check finishes");
-        check(model.state().value("paired").toBool() && statusOf(model).contains(QString::fromUtf8("不需要重新配对")), "pairing again is skipped while the host still trusts us");
+        check(model.state().value("paired").toBool() && statusOf(model).contains(QString::fromUtf8("no need to pair again")), "pairing again is skipped while the host still trusts us");
 
         // --- a host that no longer knows us
         host.forgetPairing();

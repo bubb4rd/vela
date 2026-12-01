@@ -132,8 +132,7 @@ inline bool gamePPInjected() {
 // minutes into capture, twice within three minutes, also with the interface drawn in
 // software; the user ties the hangs to the companion running. Not installed here.
 inline bool douyinLiveCompanionRunning() {
-    // 直播伴侣.exe, spelled as code points so the interface-string extractor
-    // (scripts/i18n/extract.py) does not take the process name for UI text.
+    // 直播伴侣.exe (Douyin live companion), spelled as code points.
     static constexpr wchar_t launcher[] = {0x76F4, 0x64AD, 0x4F34, 0x4FA3, L'.', L'e', L'x', L'e', 0};
     return processRunning([](const wchar_t* name) {
         return _wcsicmp(name, launcher) == 0 || _wcsicmp(name, L"MediaSDK_Server.exe") == 0;

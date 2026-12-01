@@ -10,8 +10,8 @@ DialogLayer {
     property bool inlinePrompt: false
     objectName: "ps5-login-pin-dialog"
     key: "ps5-pin"
-    title: qsTr("PS5 要求输入登录 PIN")
-    sub: qsTr("请输入 PS5 主机的 4 位登录 PIN。")
+    title: qsTr("The PS5 asks for the sign-in PIN")
+    sub: qsTr("Enter the 4-digit sign-in PIN for your PS5.")
     glyph: "gamepad"
     dialogWidth: 400
     minimumBodyWidth: 0

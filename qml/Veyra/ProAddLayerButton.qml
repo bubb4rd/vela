@@ -19,7 +19,7 @@ Rectangle {
     color: addHover.hovered && !full ? Theme.accentSoft : "transparent"
     readonly property bool softwareRendering: (typeof vySoftwareUi !== "undefined" && vySoftwareUi)
         || GraphicsInfo.api === GraphicsInfo.Software
-    readonly property color outline: addHover.hovered && !addLayer.full ? Theme.accent : Qt.rgba(1, 1, 1, 0.2)
+    readonly property color outline: addHover.hovered && !addLayer.full ? Theme.accent : Theme.wash(0.2)
     Image {
         anchors.fill: parent
         visible: addLayer.softwareRendering
@@ -44,7 +44,7 @@ Rectangle {
         anchors.fill: parent
         ShapePath {
             strokeWidth: 1
-            strokeColor: addHover.hovered && !addLayer.full ? Theme.accent : Qt.rgba(1, 1, 1, 0.2)
+            strokeColor: addHover.hovered && !addLayer.full ? Theme.accent : Theme.wash(0.2)
             fillColor: "transparent"
             strokeStyle: ShapePath.DashLine
             dashPattern: [5, 4]
@@ -61,7 +61,7 @@ Rectangle {
         spacing: 6
         Text {
             text: addLayer.label
-            color: addHover.hovered && !addLayer.full ? Theme.accent : Theme.t2
+            color: addHover.hovered && !addLayer.full ? Theme.accentText : Theme.t2
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsBody
             font.weight: Font.Medium
@@ -71,7 +71,7 @@ Rectangle {
             text: addLayer.note
             color: Theme.t3
             font.family: Theme.fontUi
-            font.pixelSize: 11
+            font.pixelSize: Theme.fsSmall
         }
     }
     HoverHandler { id: addHover; cursorShape: addLayer.full ? Qt.ArrowCursor : Qt.PointingHandCursor }

@@ -65,8 +65,8 @@ VPage {
         Text {
             anchors.centerIn: parent
             visible: stageTap.enabled
-            text: qsTr("点击画面选择片源")
-            color: Theme.t3
+            text: qsTr("Click the picture to choose a source")
+            color: Theme.playerT3
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsH3
         }
@@ -93,18 +93,18 @@ VPage {
             width: openingRow.implicitWidth + 32
             height: 40
             radius: height / 2
-            color: Theme.shade(22, 22, 26, 0.92)
+            color: Theme.shade(15, 15, 15, 0.92)
             border.width: 1
-            border.color: Theme.stroke2
+            border.color: Theme.playerStroke
             Row {
                 id: openingRow
                 anchors.centerIn: parent
                 spacing: 10
-                VSpinner { anchors.verticalCenter: parent.verticalCenter }
+                VSpinner { anchors.verticalCenter: parent.verticalCenter; color: Theme.playerT1 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
                     text: veyra.liveOpeningText
-                    color: Theme.t1
+                    color: Theme.playerT1
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsBody
                 }
@@ -126,21 +126,21 @@ VPage {
             width: bufferingRow.implicitWidth + 32
             height: Math.max(40, bufferingText.height + 20)
             radius: coverRadius
-            color: Theme.shade(22, 22, 26, 0.92)
+            color: Theme.shade(15, 15, 15, 0.92)
             border.width: 1
-            border.color: Theme.stroke2
+            border.color: Theme.playerStroke
             Row {
                 id: bufferingRow
                 anchors.centerIn: parent
                 spacing: 10
-                VSpinner { anchors.verticalCenter: parent.verticalCenter }
+                VSpinner { anchors.verticalCenter: parent.verticalCenter; color: Theme.playerT1 }
                 Text {
                     id: bufferingText
                     anchors.verticalCenter: parent.verticalCenter
                     width: Math.min(implicitWidth, bufferingPill.maxTextWidth)
                     wrapMode: Text.WordWrap
                     text: veyra.networkNotice
-                    color: Theme.t1
+                    color: Theme.playerT1
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsBody
                 }
@@ -151,15 +151,15 @@ VPage {
     VMenu {
         id: sourceMenu
         objectName: "min-source-menu"
-        title: qsTr("片源")
-        items: [{ label: qsTr("打开文件…"), icon: "folder", act: "file" },
-                { label: qsTr("播放地址…"), icon: "cast", act: "network" },
-                { label: qsTr("PS5 串流…"), icon: "gamepad", act: "ps5" },
-                { label: qsTr("PC 串流…"), icon: "cast", act: "moonlight" },
-                { label: qsTr("Xbox 串流…"), icon: "gamepad", act: "xbox" },
-                { label: qsTr("屏幕捕获…"), icon: "monitor", act: "screen" },
+        title: qsTr("Source")
+        items: [{ label: qsTr("Open file…"), icon: "folder", act: "file" },
+                { label: qsTr("Open media URL…"), icon: "cast", act: "network" },
+                { label: qsTr("PS5 streaming…"), icon: "gamepad", act: "ps5" },
+                { label: qsTr("PC streaming…"), icon: "cast", act: "moonlight" },
+                { label: qsTr("Xbox streaming…"), icon: "gamepad", act: "xbox" },
+                { label: qsTr("Screen capture…"), icon: "monitor", act: "screen" },
                 { sep: true },
-                { label: qsTr("采集卡设置…"), icon: "settings", act: "capture" }]
+                { label: qsTr("Capture card settings…"), icon: "settings", act: "capture" }]
         onPicked: (i, o) => {
             if (o.act === "file") veyra.openFileDialog()
             else if (o.act === "network") veyra.openNetworkDialog()

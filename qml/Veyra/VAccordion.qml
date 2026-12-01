@@ -16,7 +16,6 @@ Rectangle {
     property string title: ""
     property string summary: ""
     property string glyph: ""
-    property color hue: Theme.accent
     property bool enabledSwitch: true
     property bool switchAvailable: true
     property string switchObjectName: ""
@@ -71,7 +70,7 @@ Rectangle {
         anchors.fill: parent
         z: 10
         radius: acc.radius
-        color: Qt.rgba(1, 138 / 255, 61 / 255, 0.08 * acc.flashLevel)
+        color: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.08 * acc.flashLevel)
         border.width: 2
         border.color: Theme.accent
         opacity: acc.flashLevel
@@ -86,20 +85,23 @@ Rectangle {
     readonly property alias headerItem: header
     property bool compactHeader: false
     property bool bypassed: false
+    // Only the body, always open: the stage settings panel has its own header.
+    property bool bare: false
+    readonly property bool shown: open || bare
 
-    readonly property int headerHeight: Math.max(compactHeader ? 42 : 48, headerText.implicitHeight + 10)
+    readonly property int headerHeight: bare ? 0 : Math.max(compactHeader ? 42 : 48, headerText.implicitHeight + 10)
     // Space between the header's hairline and the first body row: a body that
     // starts with buttons or text (NR 层's 复制此层 row) sat on the line itself
     // (field report 2026-10-05).
-    readonly property int bodyTopGap: 8
-    implicitHeight: headerHeight + (open ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
-    radius: 12
-    color: Theme.card2
-    border.width: 1
+    readonly property int bodyTopGap: bare ? 0 : 8
+    implicitHeight: headerHeight + (shown ? body.implicitHeight + bodyTopGap + body.Layout.bottomMargin : 0)
+    radius: bare ? 0 : 12
+    color: bare ? "transparent" : Theme.card2
+    border.width: bare ? 0 : 1
     border.color: open ? Theme.stroke2 : Theme.stroke
     Behavior on border.color { ColorAnimation { duration: Theme.d(250) } }
     Behavior on implicitHeight {
-        enabled: !acc.instantExpansion
+        enabled: !acc.instantExpansion && !acc.bare
         NumberAnimation { duration: Theme.d(500); easing.bezierCurve: Theme.springSoft }
     }
     clip: true
@@ -113,6 +115,7 @@ Rectangle {
         // --- header ------------------------------------------------------
         Item {
             id: header
+            visible: !acc.bare
             Layout.fillWidth: true
             Layout.preferredHeight: acc.headerHeight
 
@@ -134,12 +137,12 @@ Rectangle {
                     implicitWidth: 26
                     implicitHeight: 26
                     radius: 8
-                    color: Qt.rgba(acc.hue.r, acc.hue.g, acc.hue.b, 0.16)
+                    color: Theme.card3
                     VIcon {
                         anchors.centerIn: parent
                         name: acc.glyph
                         size: 14
-                        color: acc.hue
+                        color: Theme.t2
                     }
                 }
 
@@ -165,7 +168,7 @@ Rectangle {
                         text: acc.summary
                         color: Theme.t3
                         font.family: Theme.fontUi
-                        font.pixelSize: 11
+                        font.pixelSize: Theme.fsSmall
                         Layout.minimumWidth: 0
                         wrapMode: Text.Wrap
                     }
@@ -207,19 +210,19 @@ Rectangle {
         }
 
         // --- body --------------------------------------------------------
-        ColumnLayout {
+        VFields {
             id: body
             Layout.fillWidth: true
-            Layout.leftMargin: 12 + (acc.compactHeader ? acc.border.width : 0)
-            Layout.rightMargin: 12 + (acc.compactHeader ? acc.border.width : 0)
+            Layout.leftMargin: acc.bare ? 0 : 12 + (acc.compactHeader ? acc.border.width : 0)
+            Layout.rightMargin: acc.bare ? 0 : 12 + (acc.compactHeader ? acc.border.width : 0)
             Layout.topMargin: acc.bodyTopGap
-            Layout.bottomMargin: 10
+            Layout.bottomMargin: acc.bare ? 0 : 10
             spacing: 2
-            visible: acc.open || acc.height > acc.headerHeight
+            visible: acc.shown || acc.height > acc.headerHeight
             // .acc-b .inner: opacity .2s and translateY(-6px) -> 0 over .45s --spring,
             // delayed .06s when opening; closing starts at once.
-            property real dy: acc.open ? 0 : -6
-            opacity: acc.open ? (acc.bypassed ? 0.45 : 1) : 0
+            property real dy: acc.shown ? 0 : -6
+            opacity: acc.shown ? (acc.bypassed && !acc.bare ? 0.45 : 1) : 0
             transform: Translate { y: body.dy }
             Behavior on opacity { enabled: !acc.instantExpansion; SequentialAnimation {
                 PauseAnimation { duration: acc.open ? Theme.d(60) : 0 }
@@ -247,7 +250,7 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         y: acc.headerHeight
-        height: acc.open ? 1 : 0
+        height: acc.open && !acc.bare ? 1 : 0
         color: Theme.stroke
         opacity: acc.open ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }

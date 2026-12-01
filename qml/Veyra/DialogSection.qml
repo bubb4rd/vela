@@ -1,18 +1,30 @@
-// Shared dialog presentation; extracted without changing geometry or motion.
+// Shared dialog section heading (sentence-case hierarchy, no tracked eyebrow).
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
 RowLayout {
     property string text: ""
+    property string subtitle: ""
     Layout.fillWidth: true
-    Layout.topMargin: 14
-    Layout.bottomMargin: 4
+    Layout.topMargin: 18
+    Layout.bottomMargin: 8
     spacing: 8
-    VEyebrow { text: parent.text }
-    Rectangle {
+    Text {
+        text: parent.text
+        color: Theme.t1
+        font.family: Theme.fontUi
+        font.pixelSize: Theme.fsBody
+        font.weight: Font.DemiBold
+        font.variableAxes: Theme.axesDemiBold
+    }
+    Text {
+        visible: parent.subtitle.length > 0
         Layout.fillWidth: true
-        implicitHeight: 1
-        color: Theme.stroke
+        text: parent.subtitle
+        color: Theme.t2
+        font.family: Theme.fontUi
+        font.pixelSize: Theme.fsSmall
+        elide: Text.ElideRight
     }
 }

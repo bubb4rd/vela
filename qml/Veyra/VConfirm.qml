@@ -12,9 +12,9 @@ Item {
     property string title: ""
     property string text: ""
     property string glyph: "info"
-    property string acceptText: qsTr("确定")
+    property string acceptText: qsTr("OK")
     property bool acceptEnabled: true
-    property string rejectText: qsTr("取消")
+    property string rejectText: qsTr("Cancel")
     property bool shown: false
     // Wider cards and custom content (the design's 列表 / 节点 comparison) go
     // between the text and the buttons.
@@ -34,8 +34,13 @@ Item {
         anchors.fill: parent
         color: Qt.rgba(0, 0, 0, 0.55)
         opacity: box.shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
-        TapHandler { onTapped: { box.close(); box.rejected() } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
+        MouseArea {
+            anchors.fill: parent
+            enabled: box.shown
+            hoverEnabled: true
+            onClicked: { box.close(); box.rejected() }
+        }
     }
 
     Rectangle {
@@ -45,38 +50,38 @@ Item {
         property real coverRadius: 16
         anchors.centerIn: parent
         width: Math.min(box.cardWidth, box.width - 32)
-        height: col.implicitHeight + 32
+        height: col.implicitHeight + 40
         radius: 16
         color: Theme.dialog
         border.width: 1
         border.color: Theme.stroke2
         opacity: box.shown ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
-        property real motionS: box.shown ? 1 : 0.9
-        property real motionDy: box.shown ? 0 : 14
-        Behavior on motionS { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
-        Behavior on motionDy { NumberAnimation { duration: Theme.d(550); easing.bezierCurve: Theme.spring } }
+        Behavior on opacity { NumberAnimation { duration: Theme.d(180) } }
+        property real motionS: box.shown ? 1 : 0.96
+        property real motionDy: box.shown ? 0 : 10
+        Behavior on motionS { NumberAnimation { duration: Theme.d(Theme.durNormal); easing.bezierCurve: Theme.easeOut } }
+        Behavior on motionDy { NumberAnimation { duration: Theme.d(Theme.durNormal); easing.bezierCurve: Theme.easeOut } }
         transform: [
             Scale { origin.x: card.width / 2; origin.y: card.height / 2; xScale: card.motionS; yScale: card.motionS },
             Translate { y: card.motionDy }
         ]
-        // Swallow clicks so they do not reach the scrim.
-        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
+        // Swallow clicks and hover so they do not reach the scrim.
+        MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true }
 
         ColumnLayout {
             id: col
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.margins: 16
+            anchors.margins: 20
             spacing: 14
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
                 Rectangle {
                     implicitWidth: 34; implicitHeight: 34; radius: 10
-                    color: Qt.rgba(1, 1, 1, 0.06)
+                    color: Theme.wash(0.06)
                     VIcon { anchors.centerIn: parent; name: box.glyph }
                 }
                 Text {

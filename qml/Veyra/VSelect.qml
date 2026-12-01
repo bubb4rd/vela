@@ -14,12 +14,25 @@ Rectangle {
     property string title: ""
     signal picked(string id)
 
-    implicitWidth: 150
-    implicitHeight: compactLabel ? 30 : Math.max(30, valueLabel.implicitHeight + 8)
-    radius: 9
-    color: hover.hovered ? Qt.rgba(1, 1, 1, 0.09) : Qt.rgba(1, 1, 1, 0.05)
-    border.width: 1
-    border.color: Theme.stroke
+    implicitWidth: 160
+    implicitHeight: compactLabel ? Theme.ctlHeight : Math.max(Theme.ctlHeight, valueLabel.implicitHeight + 10)
+    // A settings field (VRow) sets controlWidth: the select then fills it.
+    width: parent && parent.controlWidth > 0 ? parent.controlWidth : implicitWidth
+    radius: Theme.rCtl
+    color: hover.hovered ? Theme.card3 : Theme.card
+    border.width: activeFocus ? 2 : 1
+    border.color: activeFocus ? Theme.ring : Theme.stroke2
+    Behavior on color { ColorAnimation { duration: Theme.d(Theme.durFast) } }
+
+    activeFocusOnTab: enabled
+    Accessible.role: Accessible.ComboBox
+    Accessible.name: (menu.title.length > 0 ? menu.title + ": " : "") + sel.value
+    Accessible.onPressAction: if (enabled) menu.openAt(sel, "down")
+    Keys.onReturnPressed: if (enabled) menu.openAt(sel, "down")
+    Keys.onEnterPressed: if (enabled) menu.openAt(sel, "down")
+    Keys.onSpacePressed: if (enabled) menu.openAt(sel, "down")
+    Keys.onDownPressed: if (enabled) menu.openAt(sel, "down")
+
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { gesturePolicy: TapHandler.WithinBounds; onTapped: menu.openAt(sel, "down") }
 
@@ -27,6 +40,7 @@ Rectangle {
         anchors.fill: parent
         anchors.leftMargin: 12
         anchors.rightMargin: 10
+        spacing: 6
         Text {
             id: valueLabel
             Layout.fillWidth: true
@@ -34,17 +48,24 @@ Rectangle {
             text: sel.displayValue
             color: sel.valueColor
             font.family: Theme.fontUi
-            font.pixelSize: Theme.fsBody
+            font.pixelSize: sel.parent && sel.parent.controlWidth > 0 ? Theme.fsField : Theme.fsBody
             font.weight: Font.Medium
+            font.variableAxes: Theme.axesMedium
             wrapMode: sel.compactLabel ? Text.NoWrap : Text.Wrap
             elide: sel.compactLabel ? Text.ElideRight : Text.ElideNone
         }
-        VIcon { name: "down"; size: 14; color: Theme.t3 }
+        VIcon { name: "down"; size: 14; color: Theme.t2 }
     }
 
-    ToolTip.visible: hover.hovered && (sel.compactLabel || valueLabel.truncated)
-    ToolTip.delay: 500
-    ToolTip.text: sel.value
+    ToolTip {
+        id: selTip
+        visible: hover.hovered && (sel.compactLabel || valueLabel.truncated)
+        delay: 400
+        text: sel.value
+        padding: 8
+        background: Rectangle { radius: 8; color: Theme.popover; border.width: 1; border.color: Theme.stroke2 }
+        contentItem: Text { text: selTip.text; color: Theme.t1; font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall }
+    }
 
     VMenu {
         id: menu

@@ -7,7 +7,7 @@ VRow {
     hint: download.status || ""
     value: visible ? download.percent + "%" : ""
     VButton {
-        text: qsTr("取消")
+        text: qsTr("Cancel")
         onClicked: veyra.cancelAnrDownload()
     }
 }

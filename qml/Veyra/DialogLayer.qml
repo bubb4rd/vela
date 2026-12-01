@@ -15,6 +15,7 @@ Rectangle {
     property var actions: []
     // dialogs.js `foot`: a quiet note at the left of the button row.
     property string foot: ""
+    property alias headerActions: headerActionsRow.data
     default property alias body: bodyCol.data
     signal actionTriggered(string label)
     readonly property alias bodyViewport: bodyScroll
@@ -30,10 +31,13 @@ Rectangle {
     // Which dialog key shows this layer.
     property string key: ""
     readonly property bool shown: key.length > 0 && dialogHost.dialog === key
-    // M17: .dlg scale .9 -> 1 and translate 0 14px -> 0 over .55s --spring inside the
-    // scrim's .2s fade; closing runs the same back while the scrim fades out.
-    property real motionS: 0.9
-    property real motionDy: 14
+    Shortcut {
+        sequence: "Esc"
+        enabled: dlg.shown && !dlg.instantTransition
+        onActivated: dialogHost.close()
+    }
+    property real motionS: 0.96
+    property real motionDy: 10
     onShownChanged: {
         if (instantTransition) {
             enterAnim.stop()
@@ -42,8 +46,8 @@ Rectangle {
             motionDy = 0
             if (shown) dialogHost.motionScale = 1
         } else if (shown) {
-            motionS = 0.9
-            motionDy = 14
+            motionS = 0.96
+            motionDy = 10
             enterAnim.restart()
         } else {
             exitAnim.restart()
@@ -52,13 +56,13 @@ Rectangle {
     onMotionSChanged: if (shown) dialogHost.motionScale = motionS
     ParallelAnimation {
         id: enterAnim
-        NumberAnimation { target: dlg; property: "motionS"; to: 1; duration: Theme.d(550); easing.bezierCurve: Theme.spring }
-        NumberAnimation { target: dlg; property: "motionDy"; to: 0; duration: Theme.d(550); easing.bezierCurve: Theme.spring }
+        NumberAnimation { target: dlg; property: "motionS"; to: 1; duration: Theme.d(Theme.durNormal); easing.bezierCurve: Theme.easeOut }
+        NumberAnimation { target: dlg; property: "motionDy"; to: 0; duration: Theme.d(Theme.durNormal); easing.bezierCurve: Theme.easeOut }
     }
     ParallelAnimation {
         id: exitAnim
-        NumberAnimation { target: dlg; property: "motionS"; to: 0.9; duration: Theme.d(550); easing.bezierCurve: Theme.spring }
-        NumberAnimation { target: dlg; property: "motionDy"; to: 14; duration: Theme.d(550); easing.bezierCurve: Theme.spring }
+        NumberAnimation { target: dlg; property: "motionS"; to: 0.96; duration: Theme.d(Theme.durFast); easing.bezierCurve: Theme.easeOut }
+        NumberAnimation { target: dlg; property: "motionDy"; to: 10; duration: Theme.d(Theme.durFast); easing.bezierCurve: Theme.easeOut }
     }
     opacity: shown ? 1 : 0
     visible: opacity > 0
@@ -70,7 +74,7 @@ Rectangle {
     parent: (shown || opacity > 0) ? dialogHost : null
     Behavior on opacity {
         enabled: !dlg.instantTransition
-        NumberAnimation { duration: Theme.d(200) }
+        NumberAnimation { duration: Theme.d(180) }
     }
     transform: [
         Scale { origin.x: dlg.width / 2; origin.y: dlg.height / 2; xScale: dlg.motionS; yScale: dlg.motionS },
@@ -88,14 +92,12 @@ Rectangle {
     width: Math.max(1, Math.min(dialogWidth, dialogHost.width - 24))
     // Never taller than the window: the body scrolls instead of the panel
     // being cut off at the top and bottom of a small window.
-    // Header and footer each carry 16px margins top and bottom (64 in all); the
-    // old +40 left every body 24px short, so short dialogs hid their last row.
-    implicitHeight: Math.min(720, dialogHost.height - 24,
+    implicitHeight: Math.min(760, dialogHost.height - 24,
                              header.implicitHeight + bodyScroll.contentHeight + footer.implicitHeight + 64)
     height: implicitHeight
-    // Swallow presses on the panel itself so they never reach the scrim
-    // below (a passive tap on a control used to close the whole dialog).
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; z: -1 }
+    // Swallow presses and hover on the panel itself so they never reach the scrim
+    // or underlying page cards (prevents background tooltips bleeding through).
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; hoverEnabled: true; z: -1 }
     radius: 16
     color: Theme.dialog
     border.width: 1
@@ -108,16 +110,21 @@ Rectangle {
         RowLayout {
             id: header
             Layout.fillWidth: true
-            Layout.margins: 16
+            Layout.leftMargin: 20
+            Layout.rightMargin: 16
+            Layout.topMargin: 16
+            Layout.bottomMargin: 14
             spacing: 12
             Rectangle {
-                implicitWidth: 34; implicitHeight: 34; radius: 10
-                color: Qt.rgba(1, 1, 1, 0.06)
-                VIcon { anchors.centerIn: parent; name: dlg.glyph }
+                implicitWidth: 38; implicitHeight: 38; radius: 10
+                color: Theme.card2
+                border.width: 1
+                border.color: Theme.stroke
+                VIcon { anchors.centerIn: parent; name: dlg.glyph; size: 18; color: Theme.t1 }
             }
             ColumnLayout {
                 Layout.fillWidth: true
-                spacing: 2
+                spacing: 3
                 Text {
                     // Fill: without a subtitle this is the column's only child, and
                     // its natural width would cap the column and pull the close
@@ -134,13 +141,30 @@ Rectangle {
                     Layout.fillWidth: true
                     visible: dlg.sub.length > 0
                     text: dlg.sub
-                    color: Theme.t3
+                    color: Theme.t2
                     font.family: Theme.fontUi
-                    font.pixelSize: 12
+                    font.pixelSize: 13
+                    lineHeight: 1.3
                     wrapMode: Text.WordWrap
                 }
             }
-            VButton { icon: true; iconName: "x"; ghost: true; onClicked: dialogHost.close() }
+            RowLayout {
+                id: headerActionsRow
+                spacing: 6
+            }
+            VButton {
+                icon: true
+                iconName: "x"
+                ghost: true
+                tip: qsTr("Close")
+                onClicked: dialogHost.close()
+            }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.stroke
         }
 
         Flickable {
@@ -148,11 +172,11 @@ Rectangle {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.leftMargin: 20
-            Layout.rightMargin: 20
+            Layout.rightMargin: 12
             // Very narrow film windows still need access to fixed-width device
             // address and format controls. Keep the header and actions in view.
             contentWidth: dlg.width < 520 ? Math.max(dlg.bodyWidth, dlg.minimumBodyWidth) : dlg.bodyWidth
-            contentHeight: bodyCol.implicitHeight + (contentWidth > dlg.bodyWidth ? 12 : 0)
+            contentHeight: bodyCol.implicitHeight + 24 + (contentWidth > dlg.bodyWidth ? 12 : 0)
             flickableDirection: Flickable.AutoFlickIfNeeded
             boundsBehavior: Flickable.StopAtBounds
             clip: true
@@ -160,27 +184,43 @@ Rectangle {
             ScrollBar.horizontal: VScrollBar { wide: true }
             ColumnLayout {
                 id: bodyCol
+                y: 12
                 // Keep the groups clear of the overlaid scroll bar.
-                width: Math.max(1, bodyScroll.contentWidth - 12)
+                width: Math.max(1, bodyScroll.contentWidth - 8)
                 spacing: 0
             }
+        }
+
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 1
+            color: Theme.stroke
         }
 
         RowLayout {
             id: footer
             Layout.fillWidth: true
-            Layout.margins: 16
-            spacing: 8
-            Text {
-                objectName: "dialog-foot"
+            Layout.leftMargin: 20
+            Layout.rightMargin: 20
+            Layout.topMargin: 14
+            Layout.bottomMargin: 16
+            spacing: 10
+            RowLayout {
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
                 visible: dlg.foot.length > 0
-                text: dlg.foot
-                color: Theme.t3
-                font.family: Theme.fontUi
-                font.pixelSize: 11
-                elide: Text.ElideRight
+                spacing: 6
+                VIcon { name: "info"; size: 14; color: Theme.t2 }
+                Text {
+                    objectName: "dialog-foot"
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    text: dlg.foot
+                    color: Theme.t2
+                    font.family: Theme.fontUi
+                    font.pixelSize: Theme.fsSmall
+                    elide: Text.ElideRight
+                }
             }
             Item { Layout.fillWidth: true; visible: dlg.foot.length === 0 }
             Repeater {
@@ -188,7 +228,7 @@ Rectangle {
                 model: dlg.actions
                 delegate: VButton {
                     required property var modelData
-                    Layout.maximumWidth: Math.max(0, (dlg.width - 32 - Math.max(0, actionButtons.count - 1) * footer.spacing)
+                    Layout.maximumWidth: Math.max(0, (dlg.width - 40 - Math.max(0, actionButtons.count - 1) * footer.spacing)
                         / Math.max(1, actionButtons.count))
                     text: modelData.label
                     iconName: modelData.icon || ""

@@ -44,10 +44,10 @@ Item {
 
     // --- page definitions (order and tooltips from core.js) ---------------
     readonly property var items: [
-        { id: "min",   icon: "tv", tip: qsTr("极简") },
-        { id: "pro",   icon: "sliders", tip: qsTr("专业模式") },
-        { id: "exp",   icon: "upload", tip: qsTr("导出") },
-        { id: "set",   icon: "settings", tip: qsTr("设置") }
+        { id: "min",   icon: "tv", tip: qsTr("Minimal") },
+        { id: "pro",   icon: "sliders", tip: qsTr("Pro mode") },
+        { id: "exp",   icon: "upload", tip: qsTr("Export") },
+        { id: "set",   icon: "settings", tip: qsTr("Settings") }
     ]
 
     // .dock-zone { height:12px } and .dock-handle { 44x4, top:5 }
@@ -71,7 +71,7 @@ Item {
         width: dockRoot.opened ? 18 : 44
         height: 4
         radius: 4
-        color: Qt.rgba(1, 1, 1, 0.28)
+        color: "#8F8F8F"   // over the picture and over either theme
         opacity: dockRoot.opened ? 0 : 1
         Behavior on width { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
         Behavior on opacity { NumberAnimation { duration: Theme.d(200) } }
@@ -97,7 +97,7 @@ Item {
         implicitWidth: content.implicitWidth + 20
         height: 44
         radius: height / 2
-        color: Theme.shade(0, 0, 0)
+        color: Theme.player
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.1)
         // Over the picture on the cinema page: cut out of the video window.
@@ -134,14 +134,13 @@ Item {
                 Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: logoHover.hovered ? Theme.shade(26, 26, 31) : Theme.shade(26, 26, 31, 0)
+                    color: logoHover.hovered ? Theme.playerHover : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                 }
-                Image {
+                VelaMark {
                     anchors.centerIn: parent
-                    source: Theme.logoImage
-                    sourceSize.width: 26
-                    fillMode: Image.PreserveAspectFit
+                    onPlayer: true
+                    size: 22
                 }
                 HoverHandler { id: logoHover; cursorShape: Qt.PointingHandCursor }
                 TapHandler {
@@ -162,7 +161,7 @@ Item {
                     width: 32
                     height: 30
                     radius: 999
-                    color: Theme.shade(38, 38, 45)
+                    color: Theme.playerHover
                     x: {
                         let idx = 0
                         for (let i = 0; i < dockRoot.items.length; ++i)
@@ -208,9 +207,9 @@ Item {
                                 width: tipText.implicitWidth + 16 + 2
                                 height: tipText.implicitHeight + 8 + 2
                                 radius: 7
-                                color: Theme.popover
+                                color: Theme.playerHover
                                 border.width: 1
-                                border.color: Theme.stroke2
+                                border.color: Theme.playerStroke
                                 opacity: on ? 1 : 0
                                 visible: opacity > 0
                                 scale: on ? 1 : 0.85
@@ -267,16 +266,16 @@ Item {
                     width: pillTipText.implicitWidth + 18
                     height: pillTipText.implicitHeight + 10
                     radius: 7
-                    color: Theme.popover
+                    color: Theme.playerHover
                     border.width: 1
-                    border.color: Theme.stroke2
+                    border.color: Theme.playerStroke
                     opacity: on ? 1 : 0
                     visible: opacity > 0
                     Behavior on opacity { NumberAnimation { duration: Theme.d(150) } }
                     Text {
                         id: pillTipText
                         anchors.centerIn: parent
-                        text: dockRoot.pillHidden ? qsTr("显示播放条") : qsTr("隐藏播放条")
+                        text: dockRoot.pillHidden ? qsTr("Show playback bar") : qsTr("Hide playback bar")
                         color: "#FFFFFF"
                         font.family: Theme.fontUi
                         font.pixelSize: 11
@@ -290,9 +289,10 @@ Item {
                 objectName: "controller-panel-dock"
                 visible: dockRoot.controllerPanelAvailable
                 icon: true
+                onPlayer: true
                 iconName: "gamepad"
                 ghost: !dockRoot.controllerPanelOpen
-                tip: qsTr("手柄映射")
+                tip: qsTr("Controller mapping")
                 onClicked: dockRoot.requestControllerPanel()
             }
 
@@ -309,9 +309,9 @@ Item {
             // Window controls: minimize, maximize/restore, close.
             Repeater {
                 model: [
-                    { id: "min", icon: "minus", tip: qsTr("最小化") },
-                    { id: "max", icon: "max", tip: dockRoot.maximized ? qsTr("还原") : qsTr("最大化") },
-                    { id: "close", icon: "x", tip: qsTr("关闭") }
+                    { id: "min", icon: "minus", tip: qsTr("Minimize") },
+                    { id: "max", icon: "max", tip: dockRoot.maximized ? qsTr("Reset") : qsTr("Maximize") },
+                    { id: "close", icon: "x", tip: qsTr("Close") }
                 ]
                 delegate: Item {
                     id: wbtn
@@ -324,7 +324,7 @@ Item {
                     Rectangle {
                         anchors.fill: parent
                         radius: height / 2
-                        color: whover.hovered ? (wbtn.modelData.id === "close" ? Qt.rgba(1, 0.365, 0.365, 0.22) : Theme.shade(26, 26, 31)) : "transparent"
+                        color: whover.hovered ? (wbtn.modelData.id === "close" ? Qt.rgba(1, 0.365, 0.365, 0.22) : Theme.playerHover) : "transparent"
                         Behavior on color { ColorAnimation { duration: Theme.d(200) } }
                     }
                     VIcon {
@@ -344,9 +344,9 @@ Item {
                         width: wtipText.implicitWidth + 18
                         height: wtipText.implicitHeight + 10
                         radius: 7
-                        color: Theme.popover
+                        color: Theme.playerHover
                         border.width: 1
-                        border.color: Theme.stroke2
+                        border.color: Theme.playerStroke
                         opacity: on ? 1 : 0
                         visible: opacity > 0
                         scale: on ? 1 : 0.85

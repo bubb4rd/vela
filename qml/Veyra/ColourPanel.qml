@@ -21,10 +21,13 @@ ColumnLayout {
     // Node cards (N2): only the groups, all folded, each with its item count;
     // the card header carries the switch.
     property bool compact:false
+    // The list page shows one section at a time, named by its tabs: 0-7 are
+    // `sections`, 8 the tools and presets. -1 shows everything.
+    property int tab:-1
     // The tab redraw staggers this column's cards (ProPage M31).
     readonly property Item sectionColumn:panel
     readonly property var sectionCounts:[6,4,1,1,3,7,3,3]
-    readonly property var sections:[qsTr("亮"),qsTr("颜色"),qsTr("曲线"),qsTr("混色器"),qsTr("颜色分级"),qsTr("校准"),"LUT",qsTr("效果")]
+    readonly property var sections:[qsTr("Light"),qsTr("Color"),qsTr("Curves"),qsTr("Mixer"),qsTr("Color grading"),qsTr("Calibrate"),"LUT",qsTr("Effects")]
     readonly property var light:["exposure","contrast","highlights","shadows","whites","blacks"]
     readonly property var colour:["temperature","tint","vibrance","saturation"]
     readonly property var parametric:["paramHighlights","paramLights","paramDarks","paramShadows","splitHighlights","splitMidtones","splitShadows"]
@@ -58,8 +61,8 @@ ColumnLayout {
         const found=api.colourParameters.find(p=>p.name===key)
         if(found)return found
         const parts=key.split(".")
-        return {name:key,label:[qsTr("红原色"),qsTr("绿原色"),qsTr("蓝原色")][Number(parts[1])]+
-            (parts[0]==="calibrationHue"?qsTr(" · 色相"):qsTr(" · 饱和度")),min:-100,max:100,step:1,defaultValue:0}
+        return {name:key,label:[qsTr("Red primary"),qsTr("Green primary"),qsTr("Blue primary")][Number(parts[1])]+
+            (parts[0]==="calibrationHue"?qsTr(" · hue"):qsTr(" · saturation")),min:-100,max:100,step:1,defaultValue:0}
     }
     component NameField: Rectangle {
         property alias text: field.text
@@ -67,7 +70,7 @@ ColumnLayout {
         signal accepted()
         implicitHeight: Math.max(30, placeholderLabel.implicitHeight + 8)
         radius: 9
-        color: Qt.rgba(1, 1, 1, 0.04)
+        color: Theme.wash(0.04)
         border.width: 1
         border.color: field.activeFocus ? Theme.accent : Theme.stroke
         TextInput {
@@ -89,7 +92,7 @@ ColumnLayout {
             font.family: Theme.fontUi; font.pixelSize: Theme.fsBody
         }
     }
-    component ParameterRows: ColumnLayout {
+    component ParameterRows: VFields {
         id: rows
         property var keys:[]
         spacing:0
@@ -99,27 +102,29 @@ ColumnLayout {
                 required property int index
                 readonly property string key:rows.keys[index]
                 readonly property var spec:panel.descriptor(key)
-                Layout.fillWidth:true
-                implicitHeight: Math.max(Theme.rowMinHeight, parameterLabel.implicitHeight + 6)
+                // A field when there is room, as VRow is: label and value over the slider.
+                readonly property bool isFieldRow: true
+                readonly property bool field: rows.fieldWidth > 0
+                Layout.fillWidth: !field
+                Layout.preferredWidth: field ? rows.fieldWidth : -1
+                implicitHeight: field ? 48 : Math.max(Theme.rowMinHeight, parameterLabel.implicitHeight + 6)
                 Text {
                     id: parameterLabel
-                    anchors.left: parent.left
-                    anchors.right: paramSlider.left
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
+                    width: field ? parent.width - parameterValue.width - 8 : paramSlider.x - 12
+                    y: field ? 0 : (parent.height - height) / 2
+                    elide: field ? Text.ElideRight : Text.ElideNone
                     text:spec.label;color:Theme.t2
-                    font.family:Theme.fontUi;font.pixelSize:Theme.fsBody
-                    wrapMode:Text.Wrap
+                    font.family:Theme.fontUi;font.pixelSize:field?Theme.fsField:Theme.fsBody
+                    wrapMode:field?Text.NoWrap:Text.Wrap
                 }
                 VSlider {
                     id:paramSlider
                     objectName:"colour-param-"+key
                     valueFromModel:true
                     resettable:true;defaultValue:spec.defaultValue
-                    anchors.right: parameterValue.left
-                    anchors.rightMargin: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(150, parent.width * 0.5)
+                    width: field ? parent.width : Math.min(150, parent.width * 0.5)
+                    x: field ? 0 : parameterValue.x - 12 - width
+                    y: field ? 26 : (parent.height - height) / 2
                     from:spec.min;to:spec.max;center:from<0&&to>0
                     showCenterFill:true
                     Accessible.name:spec.label
@@ -131,8 +136,8 @@ ColumnLayout {
                 }
                 VSliderValue {
                     id: parameterValue
-                    anchors.right: parent.right
-                    anchors.verticalCenter: parent.verticalCenter
+                    x: parent.width - width
+                    y: field ? 0 : (parent.height - height) / 2
                     width: Math.max(40, implicitWidth)
                     slider:paramSlider
                     text:panel.valueFor(key).toFixed(spec.step<1?2:0)
@@ -145,7 +150,7 @@ ColumnLayout {
     Rectangle {
         id: colourTop
         objectName:"colour-top"
-        visible:!panel.compact
+        visible:!panel.compact&&(panel.tab<0||panel.tab===8)
         Layout.fillWidth:true
         implicitHeight:topCol.implicitHeight+10
         radius:12
@@ -158,8 +163,8 @@ ColumnLayout {
         // its width grows past its anchors, which pushed the 调色 switch out of the
         // card once the inspector scrollbar took its gutter (field report 2026-10-05,
         // 125-150 % scale); narrower than this, 一键还原 keeps only its icon.
-        TextMetrics {id:holdMetrics;font.family:Theme.fontUi;font.pixelSize:Theme.fsBody;font.weight:Font.Medium;text:qsTr("按住看原图")}
-        TextMetrics {id:resetMetrics;font.family:Theme.fontUi;font.pixelSize:Theme.fsBody;font.weight:Font.Medium;text:qsTr("一键还原")}
+        TextMetrics {id:holdMetrics;font.family:Theme.fontUi;font.pixelSize:Theme.fsBody;font.weight:Font.Medium;text:qsTr("Hold for original")}
+        TextMetrics {id:resetMetrics;font.family:Theme.fontUi;font.pixelSize:Theme.fsBody;font.weight:Font.Medium;text:qsTr("Reset all")}
         readonly property bool compactTools:topCol.width<4*28+5*2+holdMetrics.advanceWidth+resetMetrics.advanceWidth+2*47+8
         ColumnLayout {
             id:topCol
@@ -174,14 +179,14 @@ ColumnLayout {
                     Layout.fillWidth:true
                     spacing:2
                     Text {
-                        text:panel.state.index<0?qsTr("没有调色节点"):veyra.nodeMode===1?qsTr("调色 · 实例 ")+(panel.state.index+1):qsTr("调色")
+                        text:panel.state.index<0?qsTr("No color node"):veyra.nodeMode===1?qsTr("Color · instance ")+(panel.state.index+1):qsTr("Color")
                         color:Theme.t1;font.family:Theme.fontUi;font.pixelSize:13
                         font.weight:Font.DemiBold;font.variableAxes:Theme.axesDemiBold
                     }
                     Text {
                         Layout.fillWidth:true
-                        text:panel.state.enabled?qsTr("关闭时这条链路不存在，零开销"):qsTr("已关闭 · 参数保留但不生效")
-                        color:Theme.t3;font.family:Theme.fontUi;font.pixelSize:11
+                        text:panel.state.enabled?qsTr("When off, this path does not exist at all: zero cost"):qsTr("Off · settings kept but not applied")
+                        color:Theme.t3;font.family:Theme.fontUi;font.pixelSize: Theme.fsSmall
                         wrapMode:Text.Wrap
                     }
                 }
@@ -195,25 +200,25 @@ ColumnLayout {
                 VButton {
                     objectName:"colour-undo"
                     icon:true;ghost:true;iconName:"undo";implicitWidth:28;implicitHeight:28
-                    tip:qsTr("撤销");enabled:panel.api.colourCanUndo
+                    tip:qsTr("Undo");enabled:panel.api.colourCanUndo
                     onClicked:panel.api.colourUndo()
                 }
                 VButton {
                     objectName:"colour-redo"
                     icon:true;ghost:true;iconName:"refresh";implicitWidth:28;implicitHeight:28
-                    tip:qsTr("重做");enabled:panel.api.colourCanRedo
+                    tip:qsTr("Redo");enabled:panel.api.colourCanRedo
                     onClicked:panel.api.colourRedo()
                 }
                 VButton {
                     objectName:"colour-copy"
                     icon:true;ghost:true;iconName:"copy";implicitWidth:28;implicitHeight:28
-                    tip:qsTr("复制调色参数");enabled:panel.state.index>=0
+                    tip:qsTr("Copy color settings");enabled:panel.state.index>=0
                     onClicked:panel.api.colourCopy()
                 }
                 VButton {
                     objectName:"colour-paste"
                     icon:true;ghost:true;iconName:"import";implicitWidth:28;implicitHeight:28
-                    tip:qsTr("粘贴调色参数");enabled:panel.api.colourCanPaste&&panel.state.index>=0
+                    tip:qsTr("Paste color settings");enabled:panel.api.colourCanPaste&&panel.state.index>=0
                     onClicked:panel.api.colourPaste()
                 }
                 Item {Layout.fillWidth:true}
@@ -221,8 +226,8 @@ ColumnLayout {
                     objectName:"colour-original-hold"
                     implicitHeight:28
                     iconName:"eye"
-                    text:panel.originalHeld?qsTr("松开恢复"):qsTr("按住看原图")
-                    Accessible.name:qsTr("按住查看原图，松开恢复增强画面")
+                    text:panel.originalHeld?qsTr("Release to go back"):qsTr("Hold for original")
+                    Accessible.name:qsTr("Hold to see the original; release to go back to the enhanced picture")
                     MouseArea {
                         anchors.fill:parent
                         acceptedButtons:Qt.LeftButton
@@ -236,9 +241,9 @@ ColumnLayout {
                     implicitHeight:28
                     ghost:true;iconName:"reset"
                     icon:colourTop.compactTools
-                    text:icon?"":qsTr("一键还原")
-                    tip:icon?qsTr("一键还原"):""
-                    Accessible.name:qsTr("一键还原")
+                    text:icon?"":qsTr("Reset all")
+                    tip:icon?qsTr("Reset all"):""
+                    Accessible.name:qsTr("Reset all")
                     onClicked:panel.api.resetColourGroup(-1)
                 }
             }
@@ -247,31 +252,31 @@ ColumnLayout {
     // Colour presets: one Color node's settings (ColorLookStore), not the
     // whole-chain presets. Applying one replaces this instance only.
     VRow {
-        visible:!panel.compact
-        label:qsTr("颜色预设")
+        visible:!panel.compact&&(panel.tab<0||panel.tab===8)
+        label:qsTr("Color presets")
         VSelect {
             objectName:"colour-look-select"
             implicitWidth:170
-            value:panel.api.colourLooks.length?qsTr("应用预设…"):qsTr("暂无颜色预设")
+            value:panel.api.colourLooks.length?qsTr("Apply preset…"):qsTr("No color presets yet")
             options:panel.api.colourLooks.map(l=>({id:String(l.index),label:l.name+(l.lut?" · LUT":"")}))
             onPicked:id=>panel.api.applyColourLook(Number(id))
         }
     }
     RowLayout {
-        visible:!panel.compact
+        visible:!panel.compact&&(panel.tab<0||panel.tab===8)
         Layout.fillWidth:true
         spacing:6
         NameField {
             id:lookName
             objectName:"colour-look-name"
             Layout.fillWidth:true
-            placeholder:qsTr("新预设名称")
+            placeholder:qsTr("New preset name")
             onAccepted:saveLook.clicked()
         }
         VButton {
             id:saveLook
             objectName:"colour-look-save"
-            text:qsTr("保存")
+            text:qsTr("Save")
             enabled:lookName.text.trim().length>0&&panel.state.index>=0
             onClicked:{
                 const name=lookName.text.trim()
@@ -282,16 +287,16 @@ ColumnLayout {
         VButton {
             id:lookMore
             objectName:"colour-look-more"
-            text:qsTr("管理");ghost:true
-            Accessible.name:qsTr("颜色预设 · 导入/导出/删除")
+            text:qsTr("Manage");ghost:true
+            Accessible.name:qsTr("Color presets · import/export/delete")
             onClicked:lookMenu.openAt(lookMore,"down")
         }
         VMenu {
             id:lookMenu
-            title:qsTr("颜色预设")
-            items:[{act:"import",label:qsTr("导入 .vpcolor…"),icon:"import"}]
-                .concat(panel.api.colourLooks.map(l=>({act:"export",look:l.index,label:qsTr("导出「")+l.name+"」…",icon:"upload"})))
-                .concat(panel.api.colourLooks.map(l=>({act:"delete",look:l.index,label:qsTr("删除「")+l.name+"」",icon:"trash"})))
+            title:qsTr("Color presets")
+            items:[{act:"import",label:qsTr("Import .vpcolor…"),icon:"import"}]
+                .concat(panel.api.colourLooks.map(l=>({act:"export",look:l.index,label:qsTr("Export \"")+l.name+"\"…",icon:"upload"})))
+                .concat(panel.api.colourLooks.map(l=>({act:"delete",look:l.index,label:qsTr("Delete \"")+l.name+"\"",icon:"trash"})))
             onPicked:(i,item)=>{
                 if(item.act==="import")panel.api.importColourLookDialog()
                 else if(item.act==="export")panel.api.exportColourLookDialog(item.look)
@@ -305,9 +310,11 @@ ColumnLayout {
             id: section
             required property int index
             objectName:"colour-section-"+index
+            bare:panel.tab>=0
+            visible:panel.tab<0||panel.tab===index
             Layout.fillWidth:true
-            title:panel.sections[index];glyph:"palette";hue:"#E0C341"
-            summary:panel.compact?panel.sectionCounts[index]+qsTr(" 项"):""
+            title:panel.sections[index];glyph:"palette"
+            summary:panel.compact?panel.sectionCounts[index]+qsTr(" items"):""
             open:!panel.compact&&index<2
             enabledSwitch:false
             compactHeader:true
@@ -318,7 +325,7 @@ ColumnLayout {
                     visible:section.index<7
                     icon:true;iconName:section.bypassed?"eyeoff":"eye"
                     ghost:true;implicitWidth:24;implicitHeight:24;radius:7
-                    Accessible.name:panel.sections[section.index]+(section.bypassed?qsTr(" · 恢复"):qsTr(" · 旁路"))
+                    Accessible.name:panel.sections[section.index]+(section.bypassed?qsTr(" · restore"):qsTr(" · bypass"))
                     onClicked:panel.api.setColourOption("groupBypassMask",panel.state.groupBypassMask^(1<<section.index))
                 }
             ]
@@ -326,7 +333,7 @@ ColumnLayout {
                 VButton {
                     objectName:"colour-reset-"+section.index
                     icon:true;iconName:"reset";ghost:true;implicitWidth:26;implicitHeight:26
-                    Accessible.name:panel.sections[section.index]+qsTr(" · 还原")
+                    Accessible.name:panel.sections[section.index]+qsTr(" · reset")
                     onClicked:panel.api.resetColourGroup(section.index)
                 }
             ]
@@ -338,20 +345,20 @@ ColumnLayout {
             }
             Text {
                 Layout.fillWidth:true;visible:section.index===1
-                text:qsTr("色温为相对值；采集卡没有拍摄白平衡。")
-                color:Theme.t3;font.pixelSize:11;wrapMode:Text.WordWrap
+                text:qsTr("Temperature is relative; a capture card has no shooting white balance.")
+                color:Theme.t3;font.pixelSize: Theme.fsSmall;wrapMode:Text.WordWrap
             }
             Loader {
                 Layout.fillWidth:true;active:section.index===2;visible:active
                 sourceComponent:ColumnLayout {
                 VSeg {
                     objectName:"colour-curve-mode"
-                    options:[{id:"points",label:qsTr("点曲线")},{id:"parametric",label:qsTr("参数曲线")}]
+                    options:[{id:"points",label:qsTr("Point curve")},{id:"parametric",label:qsTr("Parametric curve")}]
                     current:panel.curveMode;onPicked:id=>panel.curveMode=id
                 }
                 ColourCurve {
                     objectName:"colour-curve"
-                    Layout.fillWidth:true;visible:panel.curveMode==="points"
+                    Layout.fillWidth:true;Layout.maximumWidth:460;visible:panel.curveMode==="points"
                     curves:panel.state.curves;samples:panel.state.curveSamples
                     onEdited:(channel,points)=>panel.api.setColourCurve(channel,points)
                 }
@@ -371,7 +378,7 @@ ColumnLayout {
                 Layout.fillWidth:true;active:section.index===4;visible:active
                 sourceComponent:ColumnLayout {
                 GridLayout {
-                    Layout.fillWidth:true;columns:2;columnSpacing:14;rowSpacing:14
+                    Layout.fillWidth:true;columns:width>=700?4:2;columnSpacing:14;rowSpacing:14
                     Repeater {
                         model:4
                         delegate:ColourWheel {
@@ -380,7 +387,7 @@ ColumnLayout {
                             required property int index
                             objectName:"colour-wheel-"+index
                             Layout.fillWidth:true
-                            title:[qsTr("阴影"),qsTr("中间调"),qsTr("高光"),qsTr("全局")][index]
+                            title:[qsTr("Shadows"),qsTr("Midtones"),qsTr("Highlights"),qsTr("Global")][index]
                             hue:panel.state.grading[index].hue
                             saturation:panel.state.grading[index].saturation
                             luminance:panel.state.grading[index].luminance
@@ -399,12 +406,12 @@ ColumnLayout {
                 Layout.fillWidth:true;active:section.index===6;visible:active
                 sourceComponent:ColumnLayout {
                 VRow {
-                    label:qsTr("LUT 文件")
+                    label:qsTr("LUT file")
                     VSelect {
                         objectName:"colour-lut-select"
                         implicitWidth:170
-                        value:panel.state.lutName?panel.state.lutName:qsTr("未使用")
-                        options:[{id:"",label:qsTr("不使用 LUT")}].concat(panel.api.lutLibrary.map(n=>({id:n,label:n})))
+                        value:panel.state.lutName?panel.state.lutName:qsTr("Unused")
+                        options:[{id:"",label:qsTr("No LUT")}].concat(panel.api.lutLibrary.map(n=>({id:n,label:n})))
                         onPicked:id=>panel.api.setColourLut(id)
                     }
                 }
@@ -412,7 +419,7 @@ ColumnLayout {
                     Layout.fillWidth:true
                     VButton {
                         objectName:"colour-lut-import"
-                        text:qsTr("导入 .cube…");ghost:true
+                        text:qsTr("Import .cube…");ghost:true
                         onClicked:panel.api.importLutDialog()
                     }
                     Item {Layout.fillWidth:true}
@@ -424,8 +431,8 @@ ColumnLayout {
                     onPicked:id=>panel.api.setColourOption("lutInputSpace",Number(id))
                 }
                 Text {
-                    Layout.fillWidth:true;text:qsTr("导入的 .cube 保存在程序目录 runtime_local/luts，导出也使用同一份。")
-                    color:Theme.t3;font.pixelSize:11;wrapMode:Text.WordWrap
+                    Layout.fillWidth:true;text:qsTr("Imported .cube files are kept in runtime_local/luts in the program folder; exports use the same copy.")
+                    color:Theme.t3;font.pixelSize: Theme.fsSmall;wrapMode:Text.WordWrap
                 }
                 }
             }

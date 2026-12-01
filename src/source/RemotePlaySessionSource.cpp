@@ -12,23 +12,23 @@ namespace veyra::source {
 namespace {
 std::wstring sessionFailureDetail(const remoteplay::NativeSnapshot& native, int errorCode) {
     using Advice=remoteplay::NativeSnapshot::SessionAdvice;
-    std::wstring message=std::format(L"（终止码 {} / 错误 {}）",native.lastQuitReason,errorCode);
+    std::wstring message=std::format(L" (exit code {} / error {})",native.lastQuitReason,errorCode);
     if(native.sessionAdvice!=Advice::None)message+=L"\n";
     switch(native.sessionAdvice) {
     case Advice::Account:
-        message+=L"主机拒绝了 Account ID，请在获取指南中使用当前配对用户的 PSN 账号重新查询。";
+        message+=L"The console rejected the Account ID. Follow the lookup guide with the PSN account of the user you want to pair.";
         break;
     case Advice::Registration:
-        message+=L"主机拒绝了已保存的配对，请使用同一 PSN 账号和主机新生成的配对码重新配对。";
+        message+=L"The console rejected the saved pairing. Pair again with the same PSN account and a new code from the console.";
         break;
     case Advice::InUse:
-        message+=L"请结束其他远程游玩会话，等待主机释放连接后重试。";
+        message+=L"End other Remote Play sessions, wait for the console to release the connection and try again.";
         break;
     case Advice::Version:
-        message+=L"主机报告远程游玩协议版本不匹配，请检查主机系统和 Veyra 版本。";
+        message+=L"The console reported a Remote Play protocol mismatch. Check the console software and Veyra version.";
         break;
     case Advice::Rejected:
-        message+=L"主机未提供可识别的拒绝原因，请将本次连接的诊断日志提供给维护者。";
+        message+=L"The console did not provide a recognized reason. Share the diagnostic log for this connection with the maintainers.";
         break;
     case Advice::None: break;
     }
@@ -76,7 +76,7 @@ void RemotePlaySessionSource::run(std::stop_token stop, RemotePlayConnectDesc de
         const bool ok=source.connect(desc);
         if(!ok){retryWasRpInUse=source.nativeSnapshot().startupRetryAllowed;retryAfterLiveSession=false;retry=recovery.poll(milliseconds(),false,true)==remoteplay::StreamRecovery::Action::Reconnect;}
         {std::lock_guard lock(mutex_);publishedInfo_=source.info();if(!initialized_)started_=ok;failed_=!ok&&!retry;initialized_=true;sessionInbox_=source.sessionInbox();snapshot_.packetWindow.reset();
-            if(failed_)recovery_.message=desc.controlOnly?L"PS5 手柄控制连接失败，请检查主机及网络；已保存的配对无需重输。":L"PS5 串流连接失败，请检查主机及网络；已保存的配对无需重输。";}
+            if(failed_)recovery_.message=desc.controlOnly?L"PS5 controller control could not connect; check the console and network. Saved pairing does not need to be re-entered.":L"PS5 streaming connection failed; check the console and network. Saved pairing does not need to be re-entered.";}
         ready_.notify_all();
         if(ok&&desc.controlOnly) {
             // PS5 手柄控制: the capture card is the picture. No decoder, no WASAPI,
@@ -121,7 +121,7 @@ void RemotePlaySessionSource::run(std::stop_token stop, RemotePlayConnectDesc de
                     if(action==remoteplay::StreamRecovery::Action::Fail){
                         log::error("remoteplay-recovery",std::format("controller-only recovery stopped attempts={} quitReason={} error={} applicationReason=0x{:08X}",recovery.reconnects(),native.lastQuitReason,snapshot.errorCode,native.applicationReason));
                         std::lock_guard lock(mutex_);failed_=true;recovery_.active=false;
-                        recovery_.message=snapshot.state==remoteplay::SessionState::LoginPinRequired?L"等待 PS5 登录 PIN 超时，请重新连接。":native.startupRetryAllowed?L"PS5 仍被串流会话占用，请结束其他串流或稍后重试；无需重新配对。":!native.automaticRetryAllowed?L"PS5 已结束或拒绝串流，请检查主机状态后重新连接。":L"PS5 手柄控制没有恢复，请检查主机及网络后重新打开；无需重新配对。";
+                        recovery_.message=snapshot.state==remoteplay::SessionState::LoginPinRequired?L"Timed out waiting for the PS5 sign-in PIN; reconnect.":native.startupRetryAllowed?L"The PS5 is still busy with a streaming session; end the other stream or try again later. No need to pair again.":!native.automaticRetryAllowed?L"The PS5 ended or refused the stream; check the console and reconnect.":L"PS5 controller control did not recover; check the console and network, then turn it on again. No need to pair again.";
                         recovery_.message+=sessionFailureDetail(native,snapshot.errorCode);break;
                     }
                 }
@@ -236,12 +236,12 @@ void RemotePlaySessionSource::run(std::stop_token stop, RemotePlayConnectDesc de
                     const auto action=recovery.poll(milliseconds(),snapshot.state==remoteplay::SessionState::LoginPinRequired,result==SourceReadStatus::Error,native.automaticRetryAllowed,native.startupRetryAllowed);
                     if(action==remoteplay::StreamRecovery::Action::Keyframe){
                         source.recoverVideo();log::warn("remoteplay-recovery",std::format("request keyframe; received={} decoded={} videoCallbacks={} rejected={} packetReceived={} packetLost={}",snapshot.video.accessUnits,snapshot.decodedFrames,native.videoCallbacks,native.callbackRejected,native.packetReceived,native.packetLost));
-                        std::lock_guard lock(mutex_);recovery_.active=true;recovery_.message=L"画面中断，正在请求关键帧恢复…";
+                        std::lock_guard lock(mutex_);recovery_.active=true;recovery_.message=L"Picture interrupted; requesting a keyframe to recover…";
                     }else if(action==remoteplay::StreamRecovery::Action::Reconnect){retryWasRpInUse=native.startupRetryAllowed;retryAfterLiveSession=true;retry=true;break;}
                     else if(action==remoteplay::StreamRecovery::Action::Fail){
                         log::error("remoteplay-recovery",std::format("recovery stopped attempts={} quitReason={} error={} applicationReason=0x{:08X}",recovery.reconnects(),native.lastQuitReason,snapshot.errorCode,native.applicationReason));
                         std::lock_guard lock(mutex_);failed_=true;recovery_.active=false;
-                        recovery_.message=snapshot.state==remoteplay::SessionState::LoginPinRequired?L"等待 PS5 登录 PIN 超时，请重新连接。":native.startupRetryAllowed?L"PS5 仍被串流会话占用，请结束其他串流或稍后重试；无需重新配对。":!native.automaticRetryAllowed?L"PS5 已结束或拒绝串流，请检查主机状态后重新连接。":L"PS5 串流未恢复，请检查主机及网络后点击连接；无需重新配对。";
+                        recovery_.message=snapshot.state==remoteplay::SessionState::LoginPinRequired?L"Timed out waiting for the PS5 sign-in PIN; reconnect.":native.startupRetryAllowed?L"The PS5 is still busy with a streaming session; end the other stream or try again later. No need to pair again.":!native.automaticRetryAllowed?L"The PS5 ended or refused the stream; check the console and reconnect.":L"PS5 streaming did not recover; check the console and network, then click Connect. No need to pair again.";
                         recovery_.message+=sessionFailureDetail(native,snapshot.errorCode);break;
                     }
                     std::this_thread::sleep_for(std::chrono::milliseconds(1));
@@ -251,15 +251,15 @@ void RemotePlaySessionSource::run(std::stop_token stop, RemotePlayConnectDesc de
     } catch(const std::exception& e) {
         log::error("remoteplay",e.what());
         retry=false;
-        {std::lock_guard lock(mutex_);failed_=true;initialized_=true;recovery_.message=L"PS5 串流处理异常，已停止自动恢复，请查看日志。";}
+        {std::lock_guard lock(mutex_);failed_=true;initialized_=true;recovery_.message=L"PS5 streaming hit an error; automatic recovery stopped. See the log.";}
         ready_.notify_all();
     }
     if(retry&&!stop.stop_requested()){
         std::lock_guard lock(mutex_);
         recovery_={true,recovery.episodeRetries(),retryWasRpInUse
-            ?std::format(L"PS5 正在释放上一个串流会话，等待后自动重试（{}/3）…",recovery.episodeRetries())
-            :desc.controlOnly?std::format(L"PS5 手柄控制中断，正在重新连接（{}/3）…",recovery.episodeRetries())
-            :std::format(L"串流中断，正在重新连接（{}/3）…",recovery.episodeRetries())};
+            ?std::format(L"The PS5 is releasing the previous streaming session; retrying automatically ({}/3)…",recovery.episodeRetries())
+            :desc.controlOnly?std::format(L"PS5 controller control interrupted, reconnecting ({}/3)…",recovery.episodeRetries())
+            :std::format(L"Stream interrupted, reconnecting ({}/3)…",recovery.episodeRetries())};
         latest_.reset();pendingControllers_.clear();controller_={};mappedController_.reset();feedback_={};
         if (frameEvent_) ResetEvent(frameEvent_.get());
     }

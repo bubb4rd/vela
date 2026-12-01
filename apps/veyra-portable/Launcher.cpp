@@ -48,25 +48,24 @@ struct RunResult {
 };
 struct FailureText {
     const wchar_t* category;
-    const wchar_t* chinese;
-    const wchar_t* english;
+    const wchar_t* message;
 };
 
 FailureText failureText(FailureKind kind) {
     using namespace launcherText;
     switch (kind) {
-    case FailureKind::Missing: return {L"missing", missing, L"Main program file not found. Repair Veyra with the official installer or check Protection history in Windows Security."};
-    case FailureKind::Reparse: return {L"reparse", redirected, L"The program path contains a link or cloud placeholder. Put Veyra in a regular local folder."};
-    case FailureKind::WrongType: return {L"wrong-type", wrongType, L"The program path has an unexpected file type. Repair Veyra with the official installer."};
-    case FailureKind::Inspect: return {L"inspect", inspect, L"Windows could not read the program path."};
-    case FailureKind::Wait: return {L"wait", wait, L"Windows could not wait for the program to exit."};
-    case FailureKind::ExitCode: return {L"exit-code", exitCode, L"Windows could not read the program's exit code."};
-    case FailureKind::Loader: return {L"loader", start, L"Windows could not load the program."};
-    case FailureKind::Crash: return {L"crash", L"主程序在启动阶段意外退出。", L"The main program exited unexpectedly during startup."};
-    case FailureKind::Lock: return {L"lock", lock, L"Windows could not acquire the installation lock. Check access to the Veyra folder."};
-    case FailureKind::Start: return {L"start", start, L"Windows could not start the program."};
+    case FailureKind::Missing: return {L"missing", missing};
+    case FailureKind::Reparse: return {L"reparse", redirected};
+    case FailureKind::WrongType: return {L"wrong-type", wrongType};
+    case FailureKind::Inspect: return {L"inspect", inspect};
+    case FailureKind::Wait: return {L"wait", wait};
+    case FailureKind::ExitCode: return {L"exit-code", exitCode};
+    case FailureKind::Loader: return {L"loader", start};
+    case FailureKind::Crash: return {L"crash", L"The main program exited unexpectedly during startup."};
+    case FailureKind::Lock: return {L"lock", lock};
+    case FailureKind::Start: return {L"start", start};
     }
-    return {L"start", start, L"Windows could not start the program."};
+    return {L"start", start};
 }
 
 bool missingPath(DWORD code) {
@@ -179,43 +178,37 @@ fs::path recordFailure(const fs::path& root, const fs::path& program, const Fail
 
 void showFailure(const fs::path& program, const Failure& failure, const fs::path& diagnostic) {
     const auto wording = failureText(failure.kind);
-    std::wstring message = std::wstring(wording.chinese) + L"\n" + wording.english;
+    std::wstring message = wording.message;
     const auto system = systemMessage(failure);
     if (failure.kind == FailureKind::Loader || failure.kind == FailureKind::Crash) {
         message += std::format(L"\nNTSTATUS 0x{:08X}", failure.code);
     } else if (failure.code) {
-        message += L"\n" + std::format(launcherText::windowsError, failure.code)
-            + L" / Windows error " + std::to_wstring(failure.code);
+        message += L"\n" + std::format(launcherText::windowsError, failure.code);
         if (!system.empty()) message += L"\n" + system;
     }
     const wchar_t* advice = nullptr;
-    const wchar_t* english = nullptr;
     switch (failure.code) {
     case ERROR_ACCESS_DENIED:
         advice = launcherText::denied;
-        english = L"Check access to the installation folder, system policy and your security software's protection history.";
         break;
     case ERROR_BAD_EXE_FORMAT:
     case ERROR_EXE_MACHINE_TYPE_MISMATCH:
     case kInvalidImage:
     case kInvalidImageNotMz:
         advice = launcherText::damaged;
-        english = L"The file may be damaged or incompatible with this Windows system. Repair Veyra with the official installer.";
         break;
     case ERROR_VIRUS_INFECTED:
     case ERROR_VIRUS_DELETED:
         advice = launcherText::blocked;
-        english = L"Windows reports that security software blocked or removed the file. Check Protection history.";
         break;
     case kDllNotFound:
         advice = launcherText::dependency;
-        english = L"The program is missing runtime components. Repair Veyra with the official installer.";
         break;
     }
-    if (advice) message += L"\n\n" + std::wstring(advice) + L"\n" + english;
+    if (advice) message += L"\n\n" + std::wstring(advice);
     message += L"\n\n" + program.native();
     if (failure.path != program) message += L"\n" + failure.path.native();
-    if (!diagnostic.empty()) message += L"\n\n" + std::wstring(launcherText::logPath) + L" / Diagnostic log\n" + diagnostic.native();
+    if (!diagnostic.empty()) message += L"\n\n" + std::wstring(launcherText::logPath) + L"\n" + diagnostic.native();
     showError(message.c_str());
 }
 
@@ -224,19 +217,17 @@ bool instanceNotice(instance::Notice notice, DWORD pid, const fs::path& dump) {
     std::wstring message;
     if (notice == instance::Notice::EndPending) {
         message = identifier
-            + L" 仍未退出，Windows 可能还在等待设备操作结束。如果使用 USB 采集卡，请重新插拔后再打开；必要时请在任务管理器中检查并结束该进程，问题仍在时请重启电脑。\n\n"
-            + identifier + L" has not exited. Windows may still be waiting for a device operation. "
+            + L" has not exited. Windows may still be waiting for a device operation. "
               L"If you use a USB capture card, reconnect it and open Veyra again; otherwise check and end this process in Task Manager, or restart Windows if the problem persists.";
     } else if (notice == instance::Notice::Hung) {
         message = identifier
-            + L" 未响应。请在任务管理器中检查并结束该进程，然后重新打开 Veyra。\n\n"
-            + identifier + L" is not responding. Check and end this process in Task Manager, then open Veyra again.";
+            + L" is not responding. Check and end this process in Task Manager, then open Veyra again.";
     } else if (notice == instance::Notice::StartingOrClosing) {
-        message = L"Veyra 正在打开或退出。请稍候再试。\nVeyra is starting or closing. Wait a moment and try again.";
+        message = L"Veyra is starting or closing. Wait a moment and try again.";
     } else {
-        message = L"Veyra 已经打开。请切换到原窗口继续使用。\nVeyra is already open. Switch to its window to continue.";
+        message = L"Veyra is already open. Switch to its window to continue.";
     }
-    if (!dump.empty()) message += L"\n\n反馈时请附上以下转储文件。\nAttach this dump when reporting the issue.\n" + dump.wstring();
+    if (!dump.empty()) message += L"\n\nAttach this dump when reporting the issue.\n" + dump.wstring();
     showError(message.c_str());
     return false;
 }
@@ -261,7 +252,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     const auto root = fs::path(executable).parent_path();
     const auto versions = root / versionsFolder;
     if (packageFlavor(root).empty() || !plainPath(root / versionState, false))
-        return showError(L"便携包文件不完整，请重新解压。\nExtract the complete Veyra portable ZIP.");
+        return showError(L"Extract the complete Veyra portable ZIP.");
 
     int count = 0;
     auto* wide = CommandLineToArgvW(GetCommandLineW(), &count);
@@ -295,7 +286,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         if (lockError == ERROR_SHARING_VIOLATION && instance::reportStalledOwnerFromStamp(profile, logs, instanceNotice)) return 0;
     }
     if (lockError == ERROR_SHARING_VIOLATION)
-        return showError(L"这份 Veyra 正在运行或更新。\nThis copy of Veyra is running or updating.");
+        return showError(L"This copy of Veyra is running or updating.");
     if (lockError != ERROR_SUCCESS) {
         const auto current = installedVersions(root).current;
         const auto path = root / L".veyra-running.lock";
@@ -307,7 +298,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
     }
 
     auto state = installedVersions(root);
-    if (state.current.empty()) return showError(L"便携包版本记录损坏。\nInvalid Veyra version record.");
+    if (state.current.empty()) return showError(L"Invalid Veyra version record.");
 
     auto rollback = [&] {
         if (state.previous.empty() || !plainPath(versions, true) || !plainPath(versions / state.previous, true)
@@ -320,7 +311,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) {
         return true;
     };
     if (manualRollback && !rollback())
-        return showError(L"没有可恢复的版本。\nNo previous version is available.");
+        return showError(L"No previous version is available.");
 
     auto args = std::move(initialArgs);
     for (;;) {

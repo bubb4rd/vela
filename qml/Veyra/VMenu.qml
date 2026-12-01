@@ -32,7 +32,7 @@ Popup {
     }
     width: Math.min(menuAvailableWidth, Math.max(220, anchorItem ? anchorItem.width : 0, Math.min(720, measuredWidth)))
     FontMetrics { id: labelMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody; font.weight: Font.Medium }
-    FontMetrics { id: titleMetrics; font.family: Theme.fontUi; font.pixelSize: 11; font.weight: Font.Medium }
+    FontMetrics { id: titleMetrics; font.family: Theme.fontUi; font.pixelSize: Theme.fsSmall; font.weight: Font.DemiBold }
     signal picked(int index, var item)
 
     // The design's local copy of the checked flags, so the tick moves on click
@@ -179,7 +179,7 @@ Popup {
             source: shadowSrc
             anchors.fill: shadowSrc
             shadowEnabled: true
-            shadowColor: Qt.rgba(0, 0, 0, 0.8)
+            shadowColor: Qt.rgba(0, 0, 0, Theme.dark ? 0.6 : 0.28)
             shadowBlur: 1.0
             blurMax: 50
             shadowVerticalOffset: 24
@@ -213,11 +213,11 @@ Popup {
                     Layout.margins: 6
                     Layout.leftMargin: 10
                     text: pop.title
-                    color: Theme.t3
+                    color: Theme.t2
                     font.family: Theme.fontUi
-                    font.pixelSize: 11
-                    font.weight: Font.Medium
-                    font.letterSpacing: 0.44
+                    font.pixelSize: Theme.fsSmall
+                    font.weight: Font.DemiBold
+                    font.variableAxes: Theme.axesDemiBold
                 }
                 Repeater {
                     model: pop.items
@@ -239,10 +239,11 @@ Popup {
                             Text {
                                 topPadding: 6; bottomPadding: 6; leftPadding: 10
                                 text: row.modelData.head
-                                color: Theme.t3
+                                color: Theme.t2
                                 font.family: Theme.fontUi
-                                font.pixelSize: 11
-                                font.weight: Font.Medium
+                                font.pixelSize: Theme.fsSmall
+                                font.weight: Font.DemiBold
+                                font.variableAxes: Theme.axesDemiBold
                                 wrapMode: Text.Wrap
                             }
                         }
@@ -253,7 +254,7 @@ Popup {
                                 implicitHeight: optRow.implicitHeight + 16
                                 radius: 9
                                 opacity: row.modelData.disabled ? 0.4 : 1
-                                color: optHover.hovered && !row.modelData.disabled ? Qt.rgba(1, 1, 1, 0.06) : "transparent"
+                                color: optHover.hovered && !row.modelData.disabled ? Theme.wash(0.06) : "transparent"
                                 RowLayout {
                                     id: optRow
                                     anchors.left: parent.left; anchors.right: parent.right
@@ -281,9 +282,9 @@ Popup {
                                             visible: !!row.modelData.note
                                             Layout.fillWidth: true
                                             text: row.modelData.note || ""
-                                            color: Theme.t3
+                                            color: Theme.t2
                                             font.family: Theme.fontUi
-                                            font.pixelSize: 11
+                                            font.pixelSize: Theme.fsSmall
                                             wrapMode: Text.Wrap
                                         }
                                     }
@@ -291,7 +292,7 @@ Popup {
                                     // .chk: margin-left auto, accent, .4 -> 1 on the spring.
                                     VIcon {
                                         name: "check"
-                                        color: Theme.accent
+                                        color: Theme.t1
                                         readonly property bool on: pop.checks[row.index] === true
                                         opacity: on ? 1 : 0
                                         scale: on ? 1 : 0.4

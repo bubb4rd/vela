@@ -13,9 +13,10 @@ Rectangle {
     implicitWidth: pillRow.implicitWidth + 21
     implicitHeight: Theme.ctlHeight
     radius: 999
-    color: hover.hovered ? Qt.rgba(1, 1, 1, 0.10) : Qt.rgba(1, 1, 1, 0.05)
+    // Only used on the playback pill, which stays dark in both themes.
+    color: hover.hovered ? Theme.playerHover : "transparent"
     border.width: 1
-    border.color: Theme.stroke2
+    border.color: Theme.playerTrack
     scale: tap.pressed ? 0.95 : 1.0
     Behavior on scale { NumberAnimation { duration: Theme.d(400); easing.bezierCurve: Theme.spring } }
     RowLayout {
@@ -23,13 +24,13 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 7
         Row { id: lead; visible: children.length > 0; Layout.alignment: Qt.AlignVCenter }
-        Text { visible: pill.key.length > 0; text: pill.key; color: Theme.t3; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
+        Text { visible: pill.key.length > 0; text: pill.key; color: Theme.playerT3; font.family: Theme.fontUi; font.pixelSize: Theme.fsBody }
         Text {
             id: valueLabel
             Layout.maximumWidth: pill.maximumValueWidth
             text: pill.value
             elide: Text.ElideRight
-            color: Theme.t1
+            color: Theme.playerT1
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsBody
             font.weight: Font.Medium

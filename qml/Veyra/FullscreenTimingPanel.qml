@@ -12,8 +12,8 @@ Rectangle {
     signal closeRequested()
     height: Math.min(panel.maximumHeight, body.implicitHeight + 22)
     radius: 12
-    color: Theme.card
-    border.color: Theme.stroke2
+    color: Theme.player
+    border.color: Theme.playerStroke
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }
     Flickable {
@@ -32,22 +32,25 @@ Rectangle {
             RowLayout {
                 Layout.fillWidth: true
                 VButton {
+                    onPlayer: true
                     Layout.fillWidth: true
-                    text: qsTr("性能与耗时") + (panel.expanded ? "  ▾" : "  ▸")
+                    text: qsTr("Performance and timing") + (panel.expanded ? "  ▾" : "  ▸")
                     onClicked: panel.expanded = !panel.expanded
                 }
                 VButton {
-                    text: qsTr("%1 关闭").arg("Home")
+                    onPlayer: true
+                    text: qsTr("%1 to close").arg("Home")
                     onClicked: panel.closeRequested()
                 }
             }
             Text {
                 text: veyra.submitFpsLabel + " " + (veyra.submitFpsKnown ? veyra.submitFps.toFixed(1) + " FPS" : "—")
-                color: Theme.t1
+                color: Theme.playerT1
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fsSmall
             }
             ProPerfOrbs {
+                onPlayer: true
                 Layout.alignment: Qt.AlignHCenter
                 visible: panel.expanded
                 size: Math.max(32, Math.min(44, (body.width - 40) / 3))
@@ -55,12 +58,12 @@ Rectangle {
             }
             Text {
                 visible: panel.expanded
-                text: veyra.stageBudgetMs > 0 ? qsTr("源帧预算 %1 ms").arg(veyra.stageBudgetMs.toFixed(2)) : qsTr("源帧预算 —")
-                color: Theme.t2
+                text: veyra.stageBudgetMs > 0 ? qsTr("Source frame budget %1 ms").arg(veyra.stageBudgetMs.toFixed(2)) : qsTr("Source frame budget —")
+                color: Theme.playerT2
                 font.family: Theme.fontMono
                 font.pixelSize: Theme.fsSmall
             }
-            VEyebrow { visible: panel.expanded; text: qsTr("GPU · 平均 / P95") }
+            VEyebrow { color: Theme.playerT2; visible: panel.expanded; text: qsTr("GPU · Mean / P95") }
             Repeater {
                 model: panel.visible && panel.expanded ? veyra.stageTimings.length : 0
                 delegate: TimingRow {
@@ -70,7 +73,7 @@ Rectangle {
                     value: timing.measured ? timing.ms.toFixed(2) + " / " + timing.p95.toFixed(2) + " ms" : "—"
                 }
             }
-            VEyebrow { visible: panel.expanded; text: qsTr("CPU · P95") }
+            VEyebrow { color: Theme.playerT2; visible: panel.expanded; text: qsTr("CPU · P95") }
             Repeater {
                 model: panel.visible && panel.expanded ? veyra.cpuTimings.length : 0
                 delegate: TimingRow {
@@ -90,13 +93,13 @@ Rectangle {
             Layout.fillWidth: true
             text: parent.label
             elide: Text.ElideRight
-            color: Theme.t2
+            color: Theme.playerT2
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsSmall
         }
         Text {
             text: parent.value
-            color: Theme.t1
+            color: Theme.playerT1
             font.family: Theme.fontMono
             font.pixelSize: Theme.fsSmall
         }

@@ -12,8 +12,8 @@ RowLayout {
     readonly property string summary: veyra.runStatus + (action.length > 0 ? " · " + action : "")
     readonly property string description: summary + (veyra.runStatusDetail.length > 0 ? " · " + veyra.runStatusDetail : "")
     readonly property color tone: veyra.runStatusLevel === "ok" ? Theme.ok
-                                : veyra.runStatusLevel === "warn" ? "#F2B941"
-                                : veyra.runStatusLevel === "err" ? Theme.err : Qt.rgba(1, 1, 1, 0.3)
+                                : veyra.runStatusLevel === "warn" ? Theme.warn
+                                : veyra.runStatusLevel === "err" ? Theme.err : Theme.wash(0.3)
     Item {
         Layout.fillWidth: true
         Layout.minimumWidth: 32
@@ -47,7 +47,7 @@ RowLayout {
             text: light.action.length > 0 ? light.summary : light.description
             color: light.tone
             font.family: Theme.fontUi
-            font.pixelSize: 11
+            font.pixelSize: Theme.fsSmall
             font.weight: Font.Medium
             horizontalAlignment: Text.AlignRight
             wrapMode: Text.Wrap
@@ -62,7 +62,7 @@ RowLayout {
             text: veyra.runStatusDetail
             color: light.tone
             font.family: Theme.fontUi
-            font.pixelSize: 11
+            font.pixelSize: Theme.fsSmall
             horizontalAlignment: Text.AlignRight
             elide: Text.ElideRight
         }

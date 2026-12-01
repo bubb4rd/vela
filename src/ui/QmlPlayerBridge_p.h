@@ -21,7 +21,7 @@
 #include "veyra/ui/QmlExportQueueModel.h"
 #include "veyra/ui/PlaylistModel.h"
 #include "veyra/ui/UpdateChecker.h"
-#include "veyra/ui/UiLanguage.h"
+#include "veyra/ui/MessageText.h"
 #include <QQmlEngine>
 #include <QMetaMethod>
 #include <QMetaProperty>
@@ -155,14 +155,16 @@ inline QString lastFailurePath() {
 inline QString injectionAdvice(const QString& modules) {
     QStringList parts;
     if (modules.contains(QStringLiteral("RTSSHooks64.dll"), Qt::CaseInsensitive) && !qApp->property("veyraSoftwareUi").toBool())
-        parts << QCoreApplication::translate("QmlPlayerBridge", "检测到 RivaTuner（小飞机 OSD）注入了 Veyra。请把 设置 → 监控软件兼容 设为“自动”并在小飞机运行时重启 Veyra：界面改用兼容绘制，OSD 只显示在视频上");
-    return parts.join(QStringLiteral("；"));
+        parts << QCoreApplication::translate("QmlPlayerBridge", "RivaTuner (RTSS OSD) is injected into Veyra. Set Settings → Monitoring overlay compatibility to Auto and restart Veyra while RTSS is running: the interface uses compatible drawing and the OSD shows on the video only");
+    return parts.join(QStringLiteral("; "));
 }
-// Messages and fixed table labels shown to the user, in the interface language
-// (UiLanguage.h). Data that only passes through the UI - paths, device, preset and
+// Messages and fixed table labels shown to the user. Data that only passes through the UI - paths, device, preset and
 // LUT names - keeps utf8Of(), and so do log lines.
-inline QString uiText(const std::wstring& w) { return veyra::ui::i18n::text(w); }
-inline QString uiText(std::string_view s) { return veyra::ui::i18n::text(QString::fromUtf8(s.data(), int(s.size()))); }
+inline QString uiText(const std::wstring& w) { return veyra::ui::messageText(w); }
+inline QString uiText(std::string_view s) { return veyra::ui::messageText(QString::fromUtf8(s.data(), int(s.size()))); }
+inline bool imageSaveReported(const std::wstring& status) {
+    return status.starts_with(L"Image saved") || status.starts_with(L"HDR screenshot saved");
+}
 inline std::wstring wideOf(const QString& s) {
     return std::wstring(reinterpret_cast<const wchar_t*>(s.utf16()), size_t(s.size()));
 }
@@ -220,7 +222,6 @@ struct QmlPlayerBridge::Impl {
     // Per-layer on/off before the NR master switch turned them all off.
     std::vector<bool> nrMasterRestore;
     std::vector<bool> beautyMasterRestore;   // the same for the beauty group switch
-    QQmlEngine* qmlEngine = nullptr;
     engine::EngineController& engine;
     PlayerUiFacade facade;
     QPointer<PlaybackServer> localCaptureServer;
@@ -470,7 +471,7 @@ struct QmlPlayerBridge::Impl {
     uint64_t netNoticeSession = 0, netLossReported = 0;
     uint32_t netReconnectsReported = 0;
     std::chrono::steady_clock::time_point netLossNoticeAt{};
-    struct CaptureListCache { bool valid = false; uint64_t generation = 0; QString language; std::wstring a, b; QVariantList list; };
+    struct CaptureListCache { bool valid = false; uint64_t generation = 0; std::wstring a, b; QVariantList list; };
     CaptureListCache captureFormatsCache, captureResolutionCache, captureRateCache, capturePixelCache;
     // Settings → 组件与许可. Read once and on refreshComponentList(): the property used to
     // notify with every engine snapshot, so each 60 Hz tick re-read the manifest and
@@ -481,10 +482,9 @@ struct QmlPlayerBridge::Impl {
     bool liveCompanionCap = false;   // updateLiveCompanionCompat
     int captureHiddenRates = 0;   // set with captureRateCache
     template <class Build> const QVariantList& captureList(CaptureListCache& cache, const std::wstring& a, const std::wstring& b, Build&& build) {
-        const QString language = i18n::current();
-        if (!cache.valid || cache.generation != captureFormatGeneration || cache.language != language || cache.a != a || cache.b != b) {
+        if (!cache.valid || cache.generation != captureFormatGeneration || cache.a != a || cache.b != b) {
             cache.list = build();
-            cache.valid = true; cache.generation = captureFormatGeneration; cache.language = language; cache.a = a; cache.b = b;
+            cache.valid = true; cache.generation = captureFormatGeneration; cache.a = a; cache.b = b;
         }
         return cache.list;
     }
@@ -790,7 +790,7 @@ struct QmlPlayerBridge::Impl {
 
     std::optional<engine::EnhancementSettings> exportSettings(QString& error) const {
         if (chain.mode == engine::ChainMode::Node) {
-            error = QObject::tr("节点链尚未接入导出执行器，请切换列表模式后导出");
+            error = QObject::tr("The node chain is not wired to the export executor yet; switch to list mode to export");
             return std::nullopt;
         }
         auto settings = facade.pendingSettings();
@@ -801,11 +801,11 @@ struct QmlPlayerBridge::Impl {
                 return entry.name == exportPresetName;
             });
             if (preset == entries.end()) {
-                error = QObject::tr("导出预设已不存在，请重新选择");
+                error = QObject::tr("The export preset no longer exists; choose again");
                 return std::nullopt;
             }
             if (preset->kind != engine::ChainMode::List) {
-                error = QObject::tr("节点预设尚未接入导出执行器");
+                error = QObject::tr("Node presets are not wired to the export executor yet");
                 return std::nullopt;
             }
             engine::PresetLibrary::apply(*preset, settings);
@@ -826,20 +826,20 @@ struct QmlPlayerBridge::Impl {
             }
         }
         if (exportRateControl != sink::ExportRateControl::Cq && !exportBitrateMbps) {
-            error = QObject::tr("CBR/VBR 需要指定码率");
+            error = QObject::tr("CBR/VBR needs a bitrate");
             return std::nullopt;
         }
         if (const auto why = settings.validate(); !why.empty()) {
             veyra::log::warn("export-settings", std::format("invalid: {} bitrateMbps={}", why, settings.exportBitrateMbps));
-            error = QObject::tr("导出设置无效：%1").arg(utf8Of(why));
+            error = QObject::tr("Invalid export settings: %1").arg(utf8Of(why));
             return std::nullopt;
         }
         if (const auto why = unavailableEffects(settings); !why.isEmpty()) {
-            error = QObject::tr("导出设置无效：%1").arg(why);
+            error = QObject::tr("Invalid export settings: %1").arg(why);
             return std::nullopt;
         }
         if(settings.multiplier>1&&engine::presentSinkFrameGeneration(settings.frameGenerationBackend)){
-            error=QObject::tr("XeSS 尚未提供可编码的补帧纹理，请为导出选择 FSR、DLSS 或 VFG 补帧");
+            error=QObject::tr("XeSS does not expose generated textures for encoding. Select FSR, DLSS or VFG for export.");
             return std::nullopt;
         }
         return settings;
@@ -969,7 +969,7 @@ struct QmlPlayerBridge::Impl {
                 engine::ChainConfiguration::capture(acceptedChain, facade.pendingSettings()));
             auto document = std::make_shared<engine::NodeEditorDocument>();
             document->nodes = chain; document->layout = layout; document->globals = draftGlobals; check->editor = document;
-            if (!check->valid()) { validation = {false, "节点参数无效，未提交"}; return false; }
+            if (!check->valid()) { validation = {false, "Invalid node settings, not submitted"}; return false; }
             validation = layout.project(chain, *projected);
             if (!validation.accepted) {
                 uint32_t end = layout.inputNext;
@@ -1004,20 +1004,20 @@ struct QmlPlayerBridge::Impl {
         s.content=engine::currentContentRate(s.content);
         if(const auto error=s.validate();!error.empty()){
             veyra::log::error("qml-settings",error);
-            validation={false,"效果参数无效，未提交；详见诊断日志"};return false;
+            validation={false,"Invalid effect settings, not submitted; see the diagnostic log"};return false;
         }
         const auto order = engine::runtimeOrder(*projected);
         const bool changed = s != previous || order != engine::runtimeOrder(acceptedChain);
         if (apply && changed) {
             if (const auto reason = unavailableEffects(s); !reason.isEmpty()) {
-                validation = {false, "当前硬件或包不支持所选效果，请查看组件页"};
+                validation = {false, "The hardware or package does not support this effect; check Components"};
                 veyra::log::warn("effect-availability", reason.toStdString());
                 return false;
             }
         }
         if(apply && changed && !facade.applySettings(s,order)){
             facade.setPending(previous);
-            validation={false,"引擎未接受设置，已保留原状态"};
+            validation={false,"The engine did not accept the settings; previous state kept"};
             return false;
         }
         if(!apply || !changed)facade.setPending(s);

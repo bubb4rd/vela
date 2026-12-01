@@ -123,7 +123,7 @@ Item {
         function test_hide_fits_data() {
             const longPreset = "Long custom preset name ".repeat(8)
             return [
-                {tag:"windowed-860", width:860, full:false, capture:true, preset:"自定义"},
+                {tag:"windowed-860", width:860, full:false, capture:true, preset:"Custom"},
                 {tag:"file-760", width:760, full:true, capture:false, preset:longPreset},
                 {tag:"file-819", width:819, full:true, capture:false, preset:longPreset},
                 {tag:"file-820", width:820, full:true, capture:false, preset:longPreset}

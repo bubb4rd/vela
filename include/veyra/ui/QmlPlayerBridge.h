@@ -241,7 +241,6 @@ class QmlPlayerBridge : public QObject {
     Q_PROPERTY(bool enhancementPrewarmAvailable READ enhancementPrewarmAvailable CONSTANT)
     // The interface language in use after "auto" is resolved;
     // preferences.language holds the choice itself.
-    Q_PROPERTY(QString uiLanguage READ uiLanguage NOTIFY preferencesChanged)
     Q_PROPERTY(QString screenshotDirectory READ screenshotDirectory NOTIFY preferencesChanged)
     Q_PROPERTY(QString lastScreenshot READ lastScreenshot NOTIFY preferencesChanged)
     // Live recording of the processed picture: the engine owns the encoder and
@@ -912,9 +911,6 @@ public:
     Q_INVOKABLE void setLaunchAtLogin(bool enabled);
     QString gpuPriorityStatus() const;
     bool enhancementPrewarmAvailable() const;
-    QString uiLanguage() const;
-    // main.cpp hands over the QML engine so a language change retranslates the scene.
-    void setQmlEngine(QQmlEngine* engine);
     Q_INVOKABLE void rememberWindowSize(int width, int height);
     Q_INVOKABLE bool setPreference(const QString& key, const QVariant& value);
     // Available area (taskbar excluded) of the screen holding a point, or of the screen the

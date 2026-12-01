@@ -18,9 +18,12 @@ Rectangle {
     property real motionDy: 0
     transform: Translate { y: group.motionDy }
     Layout.fillWidth: true
+    // In the stage settings panel: no card of its own, and a grid of fields when
+    // there is room (VFields). Elsewhere the rows keep to one column.
+    property bool fields: false
     radius: 12
-    color: Theme.card2
-    border.width: 1
+    color: fields ? "transparent" : Theme.card2
+    border.width: fields ? 0 : 1
     border.color: Theme.stroke
     // Rows carry their own vertical padding. A note, button or plain layout at
     // either end of the card does not, and sat on its border (导出 音轨 card,
@@ -34,16 +37,17 @@ Rectangle {
         }
         return true
     }
-    readonly property int topPad: edgeIsRow(false) ? 3 : 10
-    readonly property int bottomPad: edgeIsRow(true) ? 3 : 10
+    readonly property int topPad: fields ? 0 : edgeIsRow(false) ? 2 : 12
+    readonly property int bottomPad: fields ? 0 : edgeIsRow(true) ? 2 : 12
     implicitHeight: inner2.height + topPad + bottomPad
 
-    ColumnLayout {
+    VFields {
         id: inner2
+        wideFrom: group.fields ? 560 : Infinity
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.leftMargin: 14
-        anchors.rightMargin: 14
+        anchors.leftMargin: group.fields ? 0 : 16
+        anchors.rightMargin: group.fields ? 0 : 16
         anchors.top: parent.top
         anchors.topMargin: group.topPad
         spacing: 0

@@ -14,7 +14,7 @@ Item {
     readonly property var gallery: Gallery.files
     readonly property string mode: preferences.mode
     readonly property int brightness: Math.max(0, Math.min(100, preferences.brightness))
-    readonly property var words: Gallery.words(Qt.uiLanguage)
+    readonly property var words: Gallery.words
     property var slidePair: []
     property bool pickingLeft: true
 

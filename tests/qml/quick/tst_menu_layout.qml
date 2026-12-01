@@ -11,8 +11,8 @@ Item {
     VMenu { id: menu; title: "Long context menu" }
     VSelect {
         id: warningSelect; x: 12; y: 220; width: 250
-        value: "MJPEG（不建议使用）"
-        options: [{id:"nv12",label:"NV12"},{id:"jpeg",label:"MJPEG（不建议使用）",danger:true}]
+        value: "MJPEG (not recommended)"
+        options: [{id:"nv12",label:"NV12"},{id:"jpeg",label:"MJPEG (not recommended)",danger:true}]
     }
     VSelect {
         id: fgSelect
@@ -42,7 +42,7 @@ Item {
         when: windowShown
         function cleanup() { menu.close() }
         function test_compact_selection_keeps_full_menu_labels() {
-            compare(fgSelect.height, 30)
+            compare(fgSelect.height, Theme.ctlHeight)
             compare(fgSelect.valueColor, Theme.warn)
             compare(fgSelect.selectedOption.id, "vfg")
             let popup
@@ -188,7 +188,7 @@ Item {
             compare(warningSelect.valueColor,Theme.err)
             warningSelect.value="NV12"
             compare(warningSelect.valueColor,Theme.t1)
-            warningSelect.value="MJPEG（不建议使用）"
+            warningSelect.value="MJPEG (not recommended)"
             menu.items=warningSelect.options
             menu.openAt(warningSelect,"at");tryCompare(menu,"opened",true)
             const items=labels(menu.contentItem,[])

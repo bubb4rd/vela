@@ -72,7 +72,8 @@ Item {
         function cleanupTestCase() { Theme.reduced=oldMotion }
         function init() {
             backend.reset(2)
-            findChild(page,"list-beauty-stage").open=true
+            page.selectStage("beauty")
+            verify(findChild(page,"list-beauty-stage").visible)
             wait(650)
         }
         function test_menu_delete_does_not_hide_reused_card() {

@@ -39,9 +39,9 @@ Rectangle {
     width: col.implicitWidth + 28
     height: col.implicitHeight + 24
     radius: 10
-    color: Qt.rgba(0.04, 0.04, 0.05, 0.86)
+    color: Theme.shade(15, 15, 15, 0.9)
     border.width: 1
-    border.color: Theme.stroke2
+    border.color: Theme.playerStroke
     ColumnLayout {
         id: col
         anchors.centerIn: parent
@@ -51,64 +51,64 @@ Rectangle {
             text: (hud.xboxOn ? "Xbox" : hud.ps5On ? "PS5" : "PC")
                 + (s.width > 0 ? " · " + s.width + "×" + s.height : "")
                 + (s.codec ? " · " + s.codec : "") + (s.hdr ? " HDR" : "")
-                + ((!hud.ps5On || s.decodeConfirmed) ? " · " + (s.hardware ? qsTr("硬件解码") : qsTr("软件解码")) : "")
-            color: Theme.t1
+                + ((!hud.ps5On || s.decodeConfirmed) ? " · " + (s.hardware ? qsTr("Hardware decoding") : qsTr("Software decoding")) : "")
+            color: Theme.playerT1
             font.family: Theme.fontMono
             font.pixelSize: 12
             font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
         }
         Text {
             visible: !hud.consoleOn
-            text: qsTr("主机 ") + hud.ms(s.hostMs) + qsTr("  ·  往返 ") + hud.ms(s.rttMs) + qsTr("  ·  接收 ") + hud.ms(s.receiveMs)
-                + qsTr("  ·  排队 ") + hud.ms(s.queueMs) + qsTr("  ·  解码 ") + hud.ms(s.decodeMs)
-                + qsTr("  ·  码率 ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
-            color: Theme.t2
+            text: qsTr("Host ") + hud.ms(s.hostMs) + qsTr("  ·  round trip ") + hud.ms(s.rttMs) + qsTr("  ·  received ") + hud.ms(s.receiveMs)
+                + qsTr("  ·  queued ") + hud.ms(s.queueMs) + qsTr("  ·  decode ") + hud.ms(s.decodeMs)
+                + qsTr("  ·  bitrate ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
+            color: Theme.playerT2
             font.family: Theme.fontMono
             font.pixelSize: 11
         }
         Text {
             visible: hud.xboxOn
-            text: qsTr("往返 ") + hud.ms(s.rttMs) + qsTr("  ·  解码 ") + hud.ms(s.decodeMs) + qsTr("  ·  码率 ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
-            color: Theme.t2
+            text: qsTr("Round trip ") + hud.ms(s.rttMs) + qsTr("  ·  decode ") + hud.ms(s.decodeMs) + qsTr("  ·  bitrate ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
+            color: Theme.playerT2
             font.family: Theme.fontMono
             font.pixelSize: 11
         }
         Text {
             objectName: "stream-hud-ps5-bitrate"
             visible: hud.ps5On
-            text: qsTr("解码") + " " + hud.ms(s.decodeMs)
-                + qsTr("  ·  码率 ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
-                + "  ·  " + qsTr("请求码率") + " " + (s.requestedMbps > 0 ? s.requestedMbps.toFixed(0) + " Mbps" : "—")
-            color: Theme.t2
+            text: qsTr("Decode") + " " + hud.ms(s.decodeMs)
+                + qsTr("  ·  bitrate ") + (s.videoMbps > 0 ? s.videoMbps.toFixed(1) + " Mbps" : "—")
+                + "  ·  " + qsTr("Requested bitrate") + " " + (s.requestedMbps > 0 ? s.requestedMbps.toFixed(0) + " Mbps" : "—")
+            color: Theme.playerT2
             font.family: Theme.fontMono
             font.pixelSize: 11
         }
         Text {
             objectName: "stream-hud-ps5-packets"
             visible: hud.ps5On
-            text: qsTr("接收窗口：%1 包").arg(s.packets === undefined ? "—" : s.packets)
-                + "  ·  " + qsTr("丢包 %1").arg(s.lost === undefined ? "—" : s.lost)
-            color: (s.lost || 0) > 0 ? Theme.warn : Theme.t2
+            text: qsTr("Receive window: %1 packets").arg(s.packets === undefined ? "—" : s.packets)
+                + "  ·  " + qsTr("Lost %1").arg(s.lost === undefined ? "—" : s.lost)
+            color: (s.lost || 0) > 0 ? Theme.playerWarn : Theme.playerT2
             font.family: Theme.fontMono
             font.pixelSize: 11
         }
         Text {
             objectName: "stream-hud-rates"
             text: hud.ps5On
-                ? qsTr("收 ") + hud.num(s.receivedFps) + qsTr(" / 解 ") + hud.num(s.decodedFps)
-                  + " / " + qsTr("提交") + " " + hud.num(s.submitFps) + qsTr(" fps  ·  丢帧 ") + (s.dropped || 0)
+                ? qsTr("Received ") + hud.num(s.receivedFps) + qsTr(" / decoded ") + hud.num(s.decodedFps)
+                  + " / " + qsTr("Submit") + " " + hud.num(s.submitFps) + qsTr(" fps  ·  dropped ") + (s.dropped || 0)
                 : hud.xboxOn
-                ? qsTr("收 ") + hud.num(s.receivedFps) + qsTr(" / 解 ") + hud.num(s.decodedFps) + qsTr(" fps  ·  丢帧 ") + (s.dropped || 0) + qsTr("  ·  关键帧请求 ") + (s.keyframes || 0)
-                : qsTr("收 ") + hud.num(s.receivedFps) + qsTr(" / 解 ") + hud.num(s.decodedFps) + qsTr(" fps  ·  包 ") + (s.packets || 0)
-                  + qsTr("  ·  FEC 恢复 ") + (s.recovered || 0) + qsTr("  ·  未恢复 ") + (s.lost || 0) + qsTr("  ·  丢帧 ") + (s.dropped || 0)
-            color: (s.lost || 0) > 0 ? Theme.warn : Theme.t2
+                ? qsTr("Received ") + hud.num(s.receivedFps) + qsTr(" / decoded ") + hud.num(s.decodedFps) + qsTr(" fps  ·  dropped ") + (s.dropped || 0) + qsTr("  ·  keyframe requests ") + (s.keyframes || 0)
+                : qsTr("Received ") + hud.num(s.receivedFps) + qsTr(" / decoded ") + hud.num(s.decodedFps) + qsTr(" fps  ·  packets ") + (s.packets || 0)
+                  + qsTr("  ·  FEC recovered ") + (s.recovered || 0) + qsTr("  ·  unrecovered ") + (s.lost || 0) + qsTr("  ·  dropped ") + (s.dropped || 0)
+            color: (s.lost || 0) > 0 ? Theme.playerWarn : Theme.playerT2
             font.family: Theme.fontMono
             font.pixelSize: 11
         }
         Text {
-            text: hud.consoleOn ? qsTr("Ctrl+Alt+Shift+S 隐藏") :
-                  hud.player.moonlightCaptured ? qsTr("键盘鼠标已交给主机 · Ctrl+Alt+Shift+Z 释放 · +Q 断开") : qsTr("键盘鼠标未捕获 · 点击画面捕获")
-            color: !hud.consoleOn && hud.player.moonlightCaptured ? Theme.ok : Theme.t3
+            text: hud.consoleOn ? qsTr("Ctrl+Alt+Shift+S to hide") :
+                  hud.player.moonlightCaptured ? qsTr("Keyboard and mouse handed to the host · Ctrl+Alt+Shift+Z releases · +Q disconnects") : qsTr("Keyboard and mouse not captured · click the picture to capture")
+            color: !hud.consoleOn && hud.player.moonlightCaptured ? Theme.playerOk : Theme.playerT3
             font.family: Theme.fontUi
             font.pixelSize: 11
         }

@@ -152,7 +152,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
         Text {
-            text: qsTr("档案")
+            text: qsTr("Profile")
             color: Theme.t2
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsSmall
@@ -160,15 +160,15 @@ ColumnLayout {
         ControllerPanelButton {
             id: profilePicker
             objectName: "controller-panel-profile-picker"
-            text: page.input?.profile === "默认" ? qsTr("默认") : page.input?.profile || "—"
-            tip: qsTr("游戏档案")
+            text: page.input?.profile === "默认" ? qsTr("Default") : page.input?.profile || "—"
+            tip: qsTr("Game profile")
             trailingIcon: "down"
             Layout.fillWidth: true
             Layout.minimumWidth: 0
             enabled: page.editingEnabled
             activeFocusOnTab: enabled
             Accessible.role: Accessible.Button
-            Accessible.name: qsTr("档案：%1").arg(text)
+            Accessible.name: qsTr("Profile: %1").arg(text)
             Accessible.onPressAction: clicked()
             Keys.onReturnPressed: clicked()
             Keys.onSpacePressed: clicked()
@@ -181,7 +181,7 @@ ColumnLayout {
             objectName: "controller-panel-profile-add"
             icon: true
             iconName: "plus"
-            tip: qsTr("新建档案")
+            tip: qsTr("New profile")
             enabled: page.editingEnabled
             onClicked: page.openProfileEdit("create")
         }
@@ -189,7 +189,7 @@ ColumnLayout {
             id: profileMenuButton
             objectName: "controller-panel-profile-actions"
             icon: true
-            tip: qsTr("档案操作")
+            tip: qsTr("Profile actions")
             Row {
                 anchors.centerIn: parent
                 spacing: 3
@@ -208,19 +208,19 @@ ColumnLayout {
 
     VMenu {
         id: profileList
-        title: qsTr("游戏档案")
+        title: qsTr("Game profile")
         items: (page.input?.profiles || []).map(name => ({
-            id: name, label: name === "默认" ? qsTr("默认") : name, checked: name === page.input?.profile
+            id: name, label: name === "默认" ? qsTr("Default") : name, checked: name === page.input?.profile
         }))
         onPicked: (index, item) => page.input?.selectProfile(item.id, false)
     }
     VMenu {
         id: profileActions
-        title: qsTr("档案操作")
+        title: qsTr("Profile actions")
         items: [
-            { label: qsTr("重命名档案"), disabled: page.input?.canRemoveProfile !== true },
-            { label: qsTr("删除档案"), disabled: page.input?.canRemoveProfile !== true, danger: true },
-            { label: qsTr("恢复默认键位") }
+            { label: qsTr("Rename profile"), disabled: page.input?.canRemoveProfile !== true },
+            { label: qsTr("Delete profile"), disabled: page.input?.canRemoveProfile !== true, danger: true },
+            { label: qsTr("Restore default bindings") }
         ]
         onPicked: (index, item) => {
             if (index === 0) page.openProfileEdit("rename")
@@ -235,10 +235,10 @@ ColumnLayout {
         parent: page.Window.window?.contentItem || page
         property string operation: "reset"
         cardWidth: 380
-        title: operation === "delete" ? qsTr("删除档案") : qsTr("恢复默认键位")
+        title: operation === "delete" ? qsTr("Delete profile") : qsTr("Restore default bindings")
         text: operation === "delete"
-            ? qsTr("删除档案“%1”？").arg(page.input?.profile || "")
-            : qsTr("恢复%1布局的默认键位？").arg(page.driving ? qsTr("驾驶") : qsTr("步行"))
+            ? qsTr("Delete the “%1” profile?").arg(page.input?.profile || "")
+            : qsTr("Restore the default bindings for %1?").arg(page.driving ? qsTr("Driving") : qsTr("On foot"))
         onAccepted: {
             if (operation === "delete") page.input?.removeProfile?.()
             else page.input?.applyDefaults(page.driving)
@@ -255,7 +255,7 @@ ColumnLayout {
             readonly property bool ps5LearningControl: true
             Layout.fillWidth: true
             Layout.minimumWidth: 0
-            placeholderText: qsTr("档案名称")
+            placeholderText: qsTr("Profile name")
             maximumLength: 40
             color: Theme.t1
             placeholderTextColor: Theme.t2
@@ -271,12 +271,12 @@ ColumnLayout {
         ControllerPanelButton {
             objectName: "controller-panel-profile-save"
             primary: true
-            text: qsTr("确定")
+            text: qsTr("OK")
             enabled: profileName.text.trim().length > 0 && profileName.text.trim() !== page.input?.profile
             onClicked: page.commitProfileEdit()
         }
         ControllerPanelButton {
-            text: qsTr("取消")
+            text: qsTr("Cancel")
             ghost: true
             onClicked: page.profileOperation = ""
         }
@@ -300,13 +300,13 @@ ColumnLayout {
             enabled: page.editingEnabled
             checked: page.input?.xboxOnlyProfile === true
             activeFocusOnTab: enabled
-            Accessible.name: qsTr("仅用于 Xbox")
+            Accessible.name: qsTr("Xbox only")
             Keys.onSpacePressed: toggled(!checked)
             onToggled: on => page.input?.setXboxOnlyProfile(on)
         }
         Text {
             Layout.fillWidth: true
-            text: qsTr("仅用于 Xbox")
+            text: qsTr("Xbox only")
             wrapMode: Text.Wrap
             color: Theme.t1
             font.family: Theme.fontUi
@@ -318,7 +318,7 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: 6
         Repeater {
-            model: [qsTr("步行"), qsTr("驾驶")]
+            model: [qsTr("On foot"), qsTr("Driving")]
             delegate: ControllerPanelButton {
                 required property int index
                 required property string modelData
@@ -332,7 +332,7 @@ ColumnLayout {
         }
         Item { Layout.fillWidth: true; Layout.minimumWidth: 0 }
         Text {
-            text: qsTr("试一试")
+            text: qsTr("Try it")
             color: Theme.t1
             font.family: Theme.fontUi
             font.pixelSize: Theme.fsSmall
@@ -343,7 +343,7 @@ ColumnLayout {
             enabled: page.input !== null
             checked: page.input?.previewing === true
             activeFocusOnTab: enabled
-            Accessible.name: qsTr("试一试")
+            Accessible.name: qsTr("Try it")
             Keys.onSpacePressed: toggled(!checked)
             onToggled: on => page.setPreview(on)
         }
@@ -351,7 +351,7 @@ ColumnLayout {
     Text {
         Layout.fillWidth: true
         visible: page.input?.previewing === true
-        text: qsTr("按 Esc 退出试用。")
+        text: qsTr("Press Esc to stop testing.")
         wrapMode: Text.Wrap
         color: Theme.t2
         font.family: Theme.fontUi
@@ -363,9 +363,9 @@ ColumnLayout {
         spacing: 6
         Repeater {
             model: [
-                { action: page.driveLearningAction, label: qsTr("切换步行／驾驶"), key: page.input?.driveKeyLabel ?? "F6" },
-                { action: page.quickLearningAction, label: qsTr("键位速查"), key: page.input?.quickKeyLabel ?? "F2" },
-                { action: -1, label: qsTr("释放键鼠"), key: page.input?.unlockLabel ?? "F1" }
+                { action: page.driveLearningAction, label: qsTr("Switch on-foot / driving"), key: page.input?.driveKeyLabel ?? "F6" },
+                { action: page.quickLearningAction, label: qsTr("Key reference"), key: page.input?.quickKeyLabel ?? "F2" },
+                { action: -1, label: qsTr("Release keyboard & mouse"), key: page.input?.unlockLabel ?? "F1" }
             ]
             delegate: Row {
                 id: shortcutRow
@@ -403,7 +403,7 @@ ColumnLayout {
     }
     VMenu {
         id: unlockMenu
-        title: qsTr("释放键鼠")
+        title: qsTr("Release keyboard & mouse")
         items: ["Esc", "Ctrl+Alt+Z", "Alt+Q", "F1", "~"].map((key, index) => ({
             label: key, checked: Number(page.input?.tuning?.unlock || 0) === index
         }))
@@ -413,9 +413,9 @@ ColumnLayout {
         Layout.fillWidth: true
         visible: (page.recording && page.input.learning >= page.driveLearningAction) ||
             (!page.recording && page.selected < 0 && Boolean(page.input?.feedback))
-        text: page.input?.feedback || qsTr("按下新的快捷键…")
+        text: page.input?.feedback || qsTr("Press the new shortcut…")
         wrapMode: Text.Wrap
-        color: page.input?.feedback ? Theme.warn : Theme.accent
+        color: page.input?.feedback ? Theme.warn : Theme.accentText
         font.family: Theme.fontUi
         font.pixelSize: Theme.fsSmall
     }
@@ -424,7 +424,7 @@ ColumnLayout {
         Layout.fillWidth: true
         Item { Layout.fillWidth: true }
         Repeater {
-            model: [qsTr("图示"), qsTr("列表")]
+            model: [qsTr("Diagram"), qsTr("List")]
             delegate: ControllerPanelButton {
                 required property int index
                 required property string modelData
@@ -472,13 +472,13 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Text {
                     Layout.fillWidth: true
-                    text: qsTr("按键")
+                    text: qsTr("Button")
                     color: Theme.t2
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
                 }
                 Text {
-                    text: qsTr("主键／备用键")
+                    text: qsTr("Primary / alternate")
                     color: Theme.t2
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
@@ -495,7 +495,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         text: group.modelData.title
                         wrapMode: Text.Wrap
-                        color: Theme.accent
+                        color: Theme.accentText
                         font.family: Theme.fontUi
                         font.pixelSize: Theme.fsBody
                         font.weight: Font.DemiBold
@@ -574,7 +574,7 @@ ColumnLayout {
                     ControllerPanelButton {
                         icon: true
                         iconName: "x"
-                        tip: qsTr("关闭")
+                        tip: qsTr("Close")
                         ghost: true
                         onClicked: {
                             page.input?.cancelLearning()
@@ -587,7 +587,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     spacing: 7
                     Repeater {
-                        model: [qsTr("主键"), qsTr("备用键")]
+                        model: [qsTr("Primary"), qsTr("Alternate")]
                         delegate: ColumnLayout {
                             id: slotColumn
                             required property int index
@@ -609,10 +609,10 @@ ColumnLayout {
                                 objectName: "controller-panel-edit-slot-" + slotColumn.index
                                 Layout.maximumWidth: slotColumn.width
                                 interactive: page.editingEnabled
-                                text: slotColumn.listening ? qsTr("按键…") : page.binding(page.selected, slotColumn.index)
+                                text: slotColumn.listening ? qsTr("Press a key…") : page.binding(page.selected, slotColumn.index)
                                 visualState: slotColumn.listening ? "recording"
                                     : text === "—" ? "empty" : slotColumn.index === 1 ? "secondary" : "normal"
-                                accessibleText: qsTr("%1：%2").arg(slotColumn.modelData).arg(text)
+                                accessibleText: qsTr("%1: %2").arg(slotColumn.modelData).arg(text)
                                 onClicked: page.beginLearning(slotColumn.index)
                             }
                         }
@@ -622,7 +622,7 @@ ColumnLayout {
                         Layout.alignment: Qt.AlignBottom
                         visible: !page.recording && page.binding(page.selected, page.selectedSlot) !== "—"
                         enabled: page.editingEnabled
-                        text: qsTr("清除")
+                        text: qsTr("Clear")
                         ghost: true
                         maxTextWidth: 60
                         onClicked: page.input?.clearBinding(page.selected, page.driving, page.selectedSlot)
@@ -631,8 +631,8 @@ ColumnLayout {
                 Text {
                     Layout.fillWidth: true
                     visible: !page.conflictOpen && (page.recording || Boolean(page.input?.feedback))
-                    text: page.input?.feedback || qsTr("按下键盘或鼠标键。Esc 取消，Backspace 清除。")
-                    color: page.input?.feedback ? Theme.warn : Theme.accent
+                    text: page.input?.feedback || qsTr("Press a key or mouse button. Esc cancels, Backspace clears.")
+                    color: page.input?.feedback ? Theme.warn : Theme.accentText
                     wrapMode: Text.Wrap
                     font.family: Theme.fontUi
                     font.pixelSize: Theme.fsSmall
@@ -643,7 +643,7 @@ ColumnLayout {
                     Layout.fillWidth: true
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("%1 已用于 %2。").arg(page.conflict.key || "").arg(page.names[page.conflict.source] ?? "")
+                        text: qsTr("%1 is already assigned to %2.").arg(page.conflict.key || "").arg(page.names[page.conflict.source] ?? "")
                         wrapMode: Text.Wrap
                         color: Theme.warn
                         font.family: Theme.fontUi
@@ -653,7 +653,7 @@ ColumnLayout {
                         Layout.fillWidth: true
                         spacing: 5
                         Repeater {
-                            model: [qsTr("改用这个"), qsTr("取消")]
+                            model: [qsTr("Move here"), qsTr("Cancel")]
                             delegate: ControllerPanelButton {
                                 required property int index
                                 required property string modelData
@@ -670,7 +670,7 @@ ColumnLayout {
                     visible: [1, 10, 16, 27].includes(page.selected) && !(page.driving && page.selected === 16)
                     Text {
                         Layout.fillWidth: true
-                        text: qsTr("切换模式")
+                        text: qsTr("Toggle on press")
                         wrapMode: Text.Wrap
                         color: Theme.t1
                         font.family: Theme.fontUi
@@ -681,7 +681,7 @@ ColumnLayout {
                         checked: labels.toggles(page.input, page.selected, page.driving)
                         enabled: page.editingEnabled
                         activeFocusOnTab: enabled
-                        Accessible.name: qsTr("切换模式")
+                        Accessible.name: qsTr("Toggle on press")
                         Keys.onSpacePressed: toggled(!checked)
                         onToggled: on => page.input?.setToggleAction(page.selected, on)
                     }
@@ -694,7 +694,7 @@ ColumnLayout {
                     enabled: page.editingEnabled && !page.recording
                     maximumLength: 12
                     text: page.note(page.selected)
-                    placeholderText: qsTr("动作备注")
+                    placeholderText: qsTr("Action note")
                     color: Theme.t1
                     placeholderTextColor: Theme.t2
                     font.family: Theme.fontUi
@@ -711,7 +711,7 @@ ColumnLayout {
     }
     ControllerPanelButton {
         objectName: "controller-panel-reset-layout"
-        text: qsTr("恢复默认键位")
+        text: qsTr("Restore default bindings")
         enabled: page.editingEnabled
         onClicked: page.resetLayout()
     }

@@ -3,33 +3,44 @@ import QtQuick.Controls
 
 Rectangle {
     id: control
-    implicitWidth: 44
-    implicitHeight: 28
-    radius: 8
+    implicitWidth: rateRow.implicitWidth + 16
+    implicitHeight: 34
+    radius: Theme.rCtl
     visible: veyra.hasSource && !veyra.isCapture && veyra.duration > 0
     enabled: veyra.running
     property real menuBottomLimit: -1
     readonly property bool menuOpen: rateMenu.visible || customRate.visible
-    color: hover.hovered ? Qt.rgba(1, 1, 1, 0.10) : "transparent"
+    color: hover.hovered ? Theme.playerHover : "transparent"
     readonly property string rateLabel: Number(veyra.playbackRate || 1).toFixed(2).replace(/\.?0+$/, "") + "×"
-    Text {
+    Row {
+        id: rateRow
         anchors.centerIn: parent
-        text: control.rateLabel
-        color: Theme.t1
-        font.family: Theme.fontMono
-        font.pixelSize: 12
+        spacing: 6
+        Text {
+            text: control.rateLabel
+            color: Theme.playerT1
+            font.family: Theme.fontMono
+            font.pixelSize: Theme.fsField
+            font.weight: Font.DemiBold; font.variableAxes: Theme.axesDemiBold
+        }
+        VIcon {
+            anchors.verticalCenter: parent.verticalCenter
+            name: "down"
+            size: 14
+            color: Theme.playerT3
+        }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { onTapped: rateMenu.openAt(control, "up") }
     ToolTip.visible: hover.hovered && !control.menuOpen
-    ToolTip.text: qsTr("播放速度")
+    ToolTip.text: qsTr("Playback speed")
     VMenu {
         id: rateMenu
         objectName: control.objectName + "-menu"
         aboveLimit: control.menuBottomLimit
-        title: qsTr("播放速度")
+        title: qsTr("Playback speed")
         items: [1, 1.5, 2, 3].map(r => ({ label: r + "×", rate: r, checked: Number(veyra.playbackRate || 1) === r }))
-            .concat([{ label: qsTr("自定义…"), custom: true, checked: [1,1.5,2,3].indexOf(Number(veyra.playbackRate)) < 0 }])
+            .concat([{ label: qsTr("Custom…"), custom: true, checked: [1,1.5,2,3].indexOf(Number(veyra.playbackRate)) < 0 }])
         onPicked: (i, o) => {
             if (o.custom) customRate.open()
             else veyra.playbackRate = o.rate

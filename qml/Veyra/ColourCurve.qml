@@ -53,14 +53,14 @@ ColumnLayout {
     VSeg {
         objectName: "colour-curve-channels"
         Layout.fillWidth: true
-        options: [{id:"0",label:"RGB"},{id:"1",label:qsTr("红")},{id:"2",label:qsTr("绿")},{id:"3",label:qsTr("蓝")}]
+        options: [{id:"0",label:"RGB"},{id:"1",label:qsTr("Red")},{id:"2",label:qsTr("Green")},{id:"3",label:qsTr("Blue")}]
         current: String(root.channel)
         onPicked: id => root.channel = Number(id)
     }
     Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: Math.min(width, 240)
-        color: "#17191E"; radius: 8; border.color: Theme.stroke
+        color: Theme.player; radius: 8; border.color: Theme.stroke
         Canvas {
             id: graph
             objectName: "colour-curve-canvas"
@@ -73,12 +73,12 @@ ColumnLayout {
             onActiveChanged: requestPaint()
             onPaint: {
                 const c = getContext("2d"); c.reset()
-                c.strokeStyle = "#30343C"; c.lineWidth = 1
+                c.strokeStyle = Theme.playerStroke; c.lineWidth = 1
                 for (let i = 0; i <= 4; ++i) {
                     c.beginPath(); c.moveTo(width * i / 4, 0); c.lineTo(width * i / 4, height); c.stroke()
                     c.beginPath(); c.moveTo(0, height * i / 4); c.lineTo(width, height * i / 4); c.stroke()
                 }
-                c.strokeStyle = "#545966"; c.beginPath(); c.moveTo(0, height); c.lineTo(width, 0); c.stroke()
+                c.strokeStyle = Theme.playerTrack; c.beginPath(); c.moveTo(0, height); c.lineTo(width, 0); c.stroke()
                 c.strokeStyle = root.channelColor; c.lineWidth = 2; c.beginPath()
                 const values = root.draft ? null : root.samples[root.channel]
                 if (values && values.length > 1) {
@@ -97,7 +97,7 @@ ColumnLayout {
                 for (let i = 0; i < root.points.length; ++i) {
                     const p = root.points[i], big = i === active || i === hover
                     c.beginPath(); c.arc(p.x * width, (1 - p.y) * height, big ? 7 : 5.5, 0, Math.PI * 2)
-                    c.fillStyle = i === active ? root.channelColor : "#17191E"; c.fill()
+                    c.fillStyle = i === active ? root.channelColor : Theme.player; c.fill()
                     c.lineWidth = 2; c.strokeStyle = root.channelColor; c.stroke()
                 }
             }
@@ -184,7 +184,7 @@ ColumnLayout {
         }
     }
     RowLayout {
-        Text { Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.Wrap; text: qsTr("单击曲线加点并拖动 · 右键删点 · 最多 8 点"); color: Theme.t3; font.pixelSize: 11 }
-        VButton { text: qsTr("还原通道"); ghost: true; onClicked: root.edited(root.channel, [{x:0,y:0},{x:1,y:1}]) }
+        Text { Layout.fillWidth: true; Layout.minimumWidth: 0; wrapMode: Text.Wrap; text: qsTr("Click the curve to add a point and drag · right-click to remove · up to 8 points"); color: Theme.t3; font.pixelSize: Theme.fsSmall }
+        VButton { text: qsTr("Reset channel"); ghost: true; onClicked: root.edited(root.channel, [{x:0,y:0},{x:1,y:1}]) }
     }
 }

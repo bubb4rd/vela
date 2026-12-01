@@ -101,6 +101,11 @@ Item {
 
     implicitHeight: 20
     implicitWidth: 160
+    // A settings field (VRow) sets controlWidth: the slider then fills it.
+    width: parent && parent.controlWidth > 0 ? parent.controlWidth : implicitWidth
+    // On the player, which stays dark in both themes.
+    property bool onPlayer: false
+    readonly property color ink: onPlayer ? Theme.playerT1 : Theme.t1
     readonly property real displayedValue: valueFromModel && drag.active ? dragValue : value
     readonly property real frac: (to > from) ? Math.max(0, Math.min(1, (displayedValue - from) / (to - from))) : 0
     readonly property real trackWidth: track.width
@@ -111,47 +116,40 @@ Item {
         width: Math.max(1, parent.width - (slider.resettable ? 28 : 0))
         height: 4
         radius: 9
-        color: Qt.rgba(1, 1, 1, 0.12)
+        color: slider.onPlayer ? Theme.playerTrack : Theme.track
         gradient: slider.trackGradient
     }
-    // The accent, or the sunset gradient laid along the whole track.
-    VAccentFill {
+    Rectangle {
         objectName: "vslider-fill"
         anchors.verticalCenter: track.verticalCenter
         height: 4
         radius: 9
+        color: slider.ink
         visible: (!slider.center || slider.showCenterFill) && !slider.trackGradient
         width: track.width * (slider.center ? Math.abs(slider.frac - 0.5) : slider.frac)
         x: slider.center ? track.width * Math.min(0.5, slider.frac) : 0
-        span: track.width
-        spanX: x
     }
     Rectangle {
         id: knob
         width: Theme.sliderKnob
         height: Theme.sliderKnob
         radius: width / 2
-        color: "#FFFFFF"
+        color: slider.ink
         anchors.verticalCenter: track.verticalCenter
         x: track.width * slider.frac - width / 2
-        scale: drag.active || hover.hovered ? 1.25 : 1.0
-        border.width: slider.activeFocus ? 2 : 0
-        border.color: Theme.accent
-        Behavior on scale { NumberAnimation { duration: Theme.d(350); easing.bezierCurve: Theme.spring } }
+        scale: drag.active || hover.hovered ? 1.12 : 1.0
+        Behavior on scale { NumberAnimation { duration: Theme.d(Theme.durFast); easing.bezierCurve: Theme.move } }
     }
-    // box-shadow: 0 2px 6px rgba(0,0,0,.5). A sibling MultiEffect, not layer.effect: Qt recreates a layer's effect item on
-    // a screen DPI change while it walks the parent's children, and the walk then touched
-    // the deleted item (crash moving the window to a 200 % monitor, field 2026-10-01).
-    MultiEffect {
-        source: knob
-        anchors.fill: knob
-        scale: knob.scale
-        shadowEnabled: true
-        shadowColor: Qt.rgba(0, 0, 0, 0.5)
-        shadowVerticalOffset: 2
-        shadowBlur: 0.5
-        blurMax: 12
-        autoPaddingEnabled: true
+    // Keyboard focus: a ring outside the knob, so it shows on the ink.
+    Rectangle {
+        anchors.centerIn: knob
+        width: knob.width + 8
+        height: width
+        radius: width / 2
+        color: "transparent"
+        border.width: 2
+        border.color: slider.onPlayer ? "#FFFFFF" : Theme.ring
+        visible: slider.activeFocus && !slider.editing
     }
     Item {
     id: trackInput
@@ -264,14 +262,14 @@ Item {
         visible: slider.resettable
         enabled: slider.enabledControl && Math.abs(slider.value - slider.defaultValue) > 0.000001
         text: "↺"
-        Accessible.name: qsTr("重置此参数")
+        Accessible.name: qsTr("Reset this setting")
         ToolTip.visible: hovered
-        ToolTip.text: qsTr("还原默认值：%1").arg(slider.defaultValue)
+        ToolTip.text: qsTr("Reset to default: %1").arg(slider.defaultValue)
         contentItem: Text {
             text: parent.text; color: parent.enabled ? Theme.t2 : Theme.t3
             font.pixelSize: 16; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
         }
-        background: Rectangle { radius: 4; color: parent.hovered ? Qt.rgba(1,1,1,0.08) : "transparent" }
+        background: Rectangle { radius: 4; color: parent.hovered ? Theme.wash(0.08) : "transparent" }
         onClicked: {
             slider.commitValue(slider.defaultValue)
         }

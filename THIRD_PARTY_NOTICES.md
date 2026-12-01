@@ -565,6 +565,12 @@ FidelityFX SDK 1.1.4, upstream commit `c6efa6bf7f2027b3ec94f28578bb5965eabb9e55`
 
 The package includes unmodified x64 `vcruntime140.dll`, `vcruntime140_1.dll`, and `msvcp140.dll` from the Visual Studio 2022 C++ Redistributables directory for FFmpeg and XeSS. These are Microsoft Distributable Code under the [Visual Studio software terms](https://visualstudio.microsoft.com/license-terms/vs2022-ga-diagnosticbuildtools/); Windows system and GPU driver DLLs are not copied. Veyra itself uses the static MSVC runtime.
 
+## Hanken Grotesk
+
+Source: https://github.com/marcologous/hanken-grotesk
+
+`qml/Veyra/fonts/HankenGrotesk.ttf` is the variable font (wght 100-900), Copyright 2021 The Hanken Grotesk Project Authors, under the SIL Open Font License 1.1. It is bundled unmodified (SHA256 `813b3f8fa0965405669a89b38e51bbefd95eef6b8e20d1cb2d8c10cce062662f`). The license is `qml/Veyra/fonts/HankenGrotesk-OFL.txt` and must accompany any distribution containing the font.
+
 ## Lucide UI icons
 
 Source: https://github.com/lucide-icons/lucide/tree/a537cb6eb323b885f4c60baf3cec1a995982d167

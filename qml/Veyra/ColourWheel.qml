@@ -68,6 +68,6 @@ ColumnLayout {
         visible: root.showLuminanceSlider
         Layout.alignment:Qt.AlignHCenter
         text:"H "+Math.round(root.hue)+"° · S "+Math.round(root.saturation)+" · L "+Math.round(root.luminance)
-        color:Theme.t3;font.pixelSize:10
+        color:Theme.t3;font.pixelSize: Theme.fsSmall
     }
 }

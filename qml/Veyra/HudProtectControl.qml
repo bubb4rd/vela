@@ -6,12 +6,12 @@ VSubGroup {
     property var bridge: veyra
     property string namePrefix: objectName
     Layout.fillWidth: true
-    label: qsTr("HUD 保护")
+    label: qsTr("HUD protection")
     expanded: false
     VRow {
-        label: qsTr("剔除所有效果")
+        label: qsTr("Exclude from all effects")
         hintBelow: true
-        hint: qsTr("识别到的 HUD 显示原画，保留文字和准星的清晰度。只开画质增强时也可使用。")
+        hint: qsTr("Use original pixels for detected HUD elements to keep text and crosshairs sharp, even with frame generation off.")
         VSwitch {
             objectName: root.namePrefix + "-hud-all-effects"
             checked: root.bridge.hudAllEffects
@@ -19,9 +19,9 @@ VSubGroup {
         }
     }
     VRow {
-        label: qsTr("HUD 自动锁定")
+        label: qsTr("Auto HUD lock")
         visible: root.bridge.hudAllEffects || root.bridge.fgBackendName !== "xess"
-        hint: qsTr("自动识别画面中持续静止的文字和边缘。")
+        hint: qsTr("Detect text and edges that stay still on screen.")
         VSwitch {
             objectName: root.namePrefix + "-hud-lock-switch"
             checked: root.bridge.hudLock
@@ -29,15 +29,15 @@ VSubGroup {
         }
     }
     VRow {
-        label: qsTr("准心/HUD 保护")
-        hint: qsTr("可自动识别中心准星，也可在指定区域内识别。")
+        label: qsTr("Crosshair and HUD protection")
+        hint: qsTr("Detect the center crosshair automatically or look inside selected regions.")
         VSelect {
             objectName: root.objectName + "-mode"
-            title: qsTr("准心/HUD 保护")
+            title: qsTr("Crosshair and HUD protection")
             options: [
-                {id:"0", label:qsTr("关闭")},
-                {id:"1", label:qsTr("自动 · 画面中心")},
-                {id:"2", label:qsTr("框内 · 手绘区域")}
+                {id:"0", label:qsTr("Off", "off")},
+                {id:"1", label:qsTr("Auto · Screen center")},
+                {id:"2", label:qsTr("Manual regions")}
             ]
             value: (options[root.bridge.hudProtect] || options[0]).label
             onPicked: id => root.bridge.hudProtect = Number(id)
@@ -54,8 +54,8 @@ VSubGroup {
         }
     }
     VRow {
-        label: qsTr("游戏字幕防拖影")
-        hint: qsTr("识别画面下方的内嵌字幕，补帧前清除字形，生成后贴回。")
+        label: qsTr("Game subtitle ghosting protection")
+        hint: qsTr("Detects text burned into the lower picture, removes it before interpolation, and restores it on generated frames.")
         VSwitch {
             objectName: root.namePrefix + "-subtitle-hold"
             checked: root.bridge.subtitleHold === true

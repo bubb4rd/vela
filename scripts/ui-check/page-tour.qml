@@ -1,11 +1,11 @@
-    // ---- every page and dialog in one interface language, for layout review ----
+    // ---- every page and dialog, for layout review ----
     Timer { interval: 150; running: true; repeat: true; onTriggered: veyra.logUi("uitest-tick", "") }
     Timer {
         interval: 900; running: true; repeat: true
         property int ticks: 0
         property int step: 0
         readonly property var plan: [
-            ["lang"], ["page", "home"], ["shot", "home"],
+            ["page", "home"], ["shot", "home"],
             ["open"], ["page", "min"], ["shot", "min"],
             ["page", "pro"], ["shot", "pro"], ["tab", "fg"], ["shot", "pro-fg"], ["tab", "color"], ["shot", "pro-color"], ["tab", "audio"], ["shot", "pro-audio"], ["tab", "display"], ["shot", "pro-display"], ["tab", "quality"],
             ["page", "node"], ["shot", "node"],
@@ -24,7 +24,6 @@
             if (step >= plan.length) return
             const a = plan[step++]
             switch (a[0]) {
-            case "lang": veyra.setPreference("language", "@LANG@"); veyra.logUi("uitest", "UITEST_NOTE language=" + veyra.uiLanguage); break
             case "page": dialogs.close(); root.goPage(a[1]); break
             case "open": veyra.openUrl("@VIDEO@"); break
             case "set": settingsPage.section = a[1]; break
